@@ -101,7 +101,11 @@ export default function checkPublish() {
       "astro:config:done": ({ config: resolved }) => { config = resolved; },
       "astro:build:start": async () => {
         const sample = process.env.UNREMARKABLE_SAMPLE_BUILD === "1" && !process.env.CI && !process.env.SITE_URL;
-        if (sample) return;
+        // The public template repositories publish their made-up sample as a live demo. The
+        // deploy workflow sets this only when the repository is itself a template, so a
+        // customer's copy still stops on unfinished template text.
+        const demo = process.env.UNREMARKABLE_TEMPLATE_DEMO === "1";
+        if (sample || demo) return;
         const issues = await unfinishedContent();
         if (issues.length) throw new Error(`Your site still has unfinished template text.\n${issues.join("\n")}`);
       },

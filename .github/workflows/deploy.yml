@@ -78,6 +78,9 @@ jobs:
           # https://name.github.io/repo for a project site, or the custom domain if one is set.
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path || '/' }}
+          # Only the original template repositories publish their sample text as a demo.
+          # Copies made with "Use this template" are not templates, so they get the full check.
+          UNREMARKABLE_TEMPLATE_DEMO: ${{ github.event.repository.is_template && '1' || '' }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

@@ -2,6 +2,8 @@
 
 A fictional starting point for the community, causes and memorial design family. Everything about Willow Steps Community is made up: replace it all before you publish.
 
+<p align="center"><strong><a href="https://sebharmsworth.github.io/unremarkable-10-community-causes-and-memorial/">View the live demo</a></strong> · <a href="https://github.com/SebHarmsworth/unremarkable-10-community-causes-and-memorial/generate">Use this template</a></p>
+
 <p align="center">
   <img src="docs/screenshots/desktop.png" alt="Willow Steps Community home page on a laptop" width="72%">
   <img src="docs/screenshots/phone.png" alt="Willow Steps Community home page on a phone" width="22%">
