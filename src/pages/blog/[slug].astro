@@ -1,0 +1,32 @@
+---
+import { isLivePost } from "../../lib/post-dates";
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import { html } from "../../lib/url";
+import Img from "../../components/Img.astro";
+import { SIZES } from "../../lib/images";
+import { formatDate } from "../../lib/date";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts", isLivePost);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+---
+<Base title={post.data.title} description={post.data.description} image={post.data.image} imageAlt={post.data.image_alt}>
+  <article class="section">
+    <div class="container is-measure">
+      <Breadcrumb parents={[{ label: "News", link: "/blog" }]} title={post.data.title} />
+      <header class="post-head">
+        <h1 class="title is-2">{post.data.title}</h1>
+        <p class="post-date">
+          <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time>
+          {post.data.author && <> · {post.data.author}</>}
+        </p>
+      </header>
+      {post.data.image && <Img class="block-image is-16by9" src={post.data.image} alt={post.data.image_alt || ""} sizes={SIZES.post} width={960} height={540} priority />}
+      <div class="content" set:html={html(post.rendered?.html)} />
+    </div>
+  </article>
+</Base>

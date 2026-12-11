@@ -1,0 +1,14 @@
+---
+import { url } from "../lib/url";
+interface Props {
+  parents: { label: string; link: string }[];
+  title: string;
+}
+const { parents, title } = Astro.props;
+---
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol>
+    {parents.map((parent) => <li><a href={url(parent.link)}>{parent.label}</a></li>)}
+    <li class="is-active"><a href="#main" aria-current="page">{title}</a></li>
+  </ol>
+</nav>

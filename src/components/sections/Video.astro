@@ -1,0 +1,30 @@
+---
+// A YouTube video (privacy-enhanced youtube-nocookie.com player) that loads only when the visitor
+// presses "Load video". It doesn't autoplay: the click loads the player, a second click plays it.
+import SectionHead from "../SectionHead.astro";
+import ClickToLoad from "../ClickToLoad.astro";
+import { youtubeId, youtube, PRIVACY } from "../../lib/embeds";
+const { title, video, caption, first } = Astro.props;
+const yt = youtube(youtubeId(video)!); // checked by the content rules
+---
+<section class="section">
+  <div class="container">
+    <SectionHead title={title} first={first} />
+    <figure class="embed-figure">
+      <ClickToLoad
+        kind="video"
+        src={yt.embed}
+        frameTitle={title || caption ? `YouTube video: ${title || caption}` : "YouTube video"}
+        notice="This video is hosted by YouTube. Loading it connects to YouTube, which may use storage technologies for playback."
+        privacyUrl={PRIVACY.google}
+        privacyLabel="Google's privacy policy"
+        button="Load video"
+        link={yt.watch}
+        linkLabel="Watch on YouTube"
+        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+      />
+      {caption && <figcaption class="embed-caption">{caption}</figcaption>}
+    </figure>
+  </div>
+</section>

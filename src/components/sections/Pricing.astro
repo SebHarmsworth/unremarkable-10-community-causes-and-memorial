@@ -1,0 +1,29 @@
+---
+import SectionHead from "../SectionHead.astro";
+import Button from "../Button.astro";
+const { title, intro, plans = [], first } = Astro.props;
+const Item = first ? "h2" : "h3";
+---
+<section class="section">
+  <div class="container">
+    <SectionHead title={title} intro={intro} first={first} />
+    <div class="columns is-multiline">
+      {plans.map((plan: any) => (
+        <div class="column">
+          <div class:list={["plan", { "is-highlight": plan.highlight }]}>
+            <Item class="plan-name">{plan.name}</Item>
+            {plan.subtitle && <p class="plan-text">{plan.subtitle}</p>}
+            <p class="plan-price">{plan.price}{plan.period && <span class="plan-period"> {plan.period}</span>}</p>
+            {plan.description && <p class="plan-text">{plan.description}</p>}
+            {plan.features?.length > 0 && (
+              <ul class="check-list">
+                {plan.features.map((f: string) => <li>{f}</li>)}
+              </ul>
+            )}
+            <Button {...plan.button} kind={plan.highlight ? "primary" : "outline"} class="is-fullwidth" />
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

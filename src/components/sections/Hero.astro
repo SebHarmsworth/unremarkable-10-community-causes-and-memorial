@@ -1,0 +1,35 @@
+---
+import Button from "../Button.astro";
+import Img from "../Img.astro";
+import { SIZES } from "../../lib/images";
+const { eyebrow, title, text, primary, secondary, image, image_alt = "", style = "plain", layout = "split", first } = Astro.props;
+const arrangement = layout === "full-bleed" && !image ? "text-only" : layout;
+const showImage = image && arrangement !== "text-only";
+const dark = style === "ink" || arrangement === "full-bleed";
+const Tag = first ? "h1" : "h2";
+---
+<section class:list={["section block-hero", `hero-layout-${arrangement}`, { "is-ink": dark }]}>
+  {showImage && arrangement === "full-bleed" && (
+    <div class="hero-backdrop"><Img src={image} alt={image_alt} priority={first} sizes="100vw" /></div>
+  )}
+  <div class="container">
+    <div class="columns is-vcentered is-8">
+      <div class:list={["column", { "is-7": showImage && arrangement === "split" }]}>
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <Tag class="hero-title">{title}</Tag>
+        {text && <p class="hero-text">{text}</p>}
+        {(primary?.label || secondary?.label) && (
+          <div class="buttons">
+            <Button {...primary} kind={dark ? "inverse" : "primary"} />
+            <Button {...secondary} kind="outline" class="hero-outline" />
+          </div>
+        )}
+      </div>
+      {showImage && arrangement !== "full-bleed" && (
+        <div class="column">
+          <Img class="block-image is-4by3" src={image} alt={image_alt} priority={first} sizes={arrangement === "image-strip" ? "100vw" : SIZES.hero} />
+        </div>
+      )}
+    </div>
+  </div>
+</section>

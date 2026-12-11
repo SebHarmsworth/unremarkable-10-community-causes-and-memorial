@@ -1,0 +1,33 @@
+---
+// Newsletter sign-up for Buttondown (https://buttondown.com). A plain HTML POST of `email` to
+// forms.newsletter_action in site settings (https://buttondown.com/api/emails/embed-subscribe/USERNAME),
+// so it works with JavaScript turned off. Buttondown shows its own page next and emails a link
+// to confirm (double opt-in). With no action set, the whole section is hidden.
+import site from "../../data/site.json";
+import { url } from "../../lib/url";
+const { title, text, button_label = "Sign up", first } = Astro.props;
+const action = site.forms?.newsletter_action;
+const Tag = first ? "h1" : "h2";
+---
+{action && (
+  <section class="section">
+    <div class="container">
+      <div class="newsletter">
+        <div>
+          <Tag class="title is-4">{title}</Tag>
+          {text && <p class="newsletter-text">{text}</p>}
+        </div>
+        <form method="post" action={action}>
+          <label class="label" for="nl-email">Email address</label>
+          <div class="field has-addons">
+            <div class="control is-expanded"><input class="input" id="nl-email" name="email" type="email" autocomplete="email" required aria-describedby="nl-help" data-error="We couldn’t add that address. Check it and try again." /></div>
+            <div class="control"><button class="button is-primary" type="submit">{button_label}</button></div>
+          </div>
+          <p class="help" id="nl-help">We’ll email you a link to confirm. We only use your address to send these emails. Read our <a href={url("/privacy")}>privacy notice</a>.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>import "../../scripts/form-messages";</script>

@@ -1,0 +1,11 @@
+---
+import SectionHead from "../SectionHead.astro";
+import { html } from "../../lib/url";
+const { title, body, width = "narrow", first } = Astro.props;
+---
+<section class="section">
+  <div class:list={["container", { "is-measure": width === "narrow" }]}>
+    <SectionHead title={title} first={first} />
+    {body && <div class="content" set:html={html(body)} />}
+  </div>
+</section>

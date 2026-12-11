@@ -1,0 +1,31 @@
+---
+import { getCollection } from "astro:content";
+import { displayMonth, eventBuildTime, eventBuildDate, eventOccurrences } from "../../lib/event-dates";
+import { url } from "../../lib/url";
+import EventList from "../EventList.astro";
+import EventDate from "../EventDate.astro";
+import SectionHead from "../SectionHead.astro";
+import "../../styles/events.css";
+
+const { title = "Upcoming events", intro, layout = "upcoming", count = 5, first } = Astro.props;
+const occurrences = eventOccurrences(await getCollection("events"));
+const upcoming = occurrences.filter(({ end }) => end >= eventBuildTime);
+const groupByMonth = layout === "month";
+const visible = layout === "next" ? upcoming.slice(0, count) : upcoming;
+const months = groupByMonth ? [...new Set(visible.map(({ startDate }) => startDate.slice(0, 7)))] : [];
+const Month = first ? "h2" : "h3";
+---
+<section class="section">
+  <div class="container is-measure">
+    <SectionHead {title} {intro} {first} />
+    {visible.length === 0 && <p>No upcoming events are listed.</p>}
+    {groupByMonth ? months.map((month) => (
+      <>
+        <Month class="title is-4 event-month">{displayMonth(month)}</Month>
+        <EventList occurrences={visible.filter(({ startDate }) => startDate.startsWith(month))} heading={first ? "h3" : "h4"} />
+      </>
+    )) : <EventList occurrences={visible} heading={first ? "h2" : "h3"} />}
+    <p class="event-updated">Updated on <EventDate date={eventBuildDate} />.</p>
+    {occurrences.length > 0 && <p><a href={url("/events/archive/")}>Past events</a></p>}
+  </div>
+</section>

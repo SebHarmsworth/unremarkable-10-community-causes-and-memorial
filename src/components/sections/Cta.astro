@@ -1,0 +1,19 @@
+---
+import { configuredAction } from "../../lib/actions";
+import site from "../../data/site.json";
+import Button from "../Button.astro";
+const { title, text, button, first } = Astro.props;
+const action = configuredAction(button) ?? configuredAction((site as { main_action?: { label?: string; link?: string } }).main_action);
+const Tag = first ? "h1" : "h2";
+---
+<section class="section">
+  <div class="container">
+    <div class="cta-band">
+      <div>
+        <Tag class="cta-band-title">{title}</Tag>
+        {text && <p class="cta-band-text">{text}</p>}
+      </div>
+      <Button {...action} kind="inverse" />
+    </div>
+  </div>
+</section>

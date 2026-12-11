@@ -1,0 +1,43 @@
+.event-list {
+  display: grid;
+  gap: .75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.event-card {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-secondary);
+  border-radius: var(--radius-md);
+}
+.event-card > div { flex: 1 1 14rem; min-width: 0; }
+.event-card :is(p, a, h2, h3, h4), .event-facts, .timetable-session { overflow-wrap: anywhere; }
+.event-card :is(img, picture) { display: block; inline-size: min(100%, 9rem); }
+.event-card picture img { inline-size: 100%; }
+.event-card img { aspect-ratio: 4 / 3; object-fit: cover; }
+.event-card .title { margin-block-end: .45rem; }
+.event-card a { text-decoration: underline; }
+.event-month, .event-updated, .event-details .content { margin-block-start: 1.5rem; }
+.event-facts { display: grid; gap: .75rem; margin-block: 1.5rem; }
+.event-facts dt { font-weight: 700; }
+.timetable-grid {
+  display: none;
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.timetable-grid :is(th, td) { border: 1px solid var(--border-secondary); padding: .45rem; vertical-align: top; }
+.timetable-grid th { color: var(--text-primary); background: var(--bg-tertiary); overflow-wrap: anywhere; }
+.timetable-grid th:first-child { width: 4.5rem; }
+.timetable-days ul { list-style: none; margin: 0 0 1rem; padding: 0; }
+.timetable-days li { border-block-end: 1px solid var(--border-secondary); padding: .6rem 0; }
+.timetable-session + .timetable-session { margin-block-start: .6rem; }
+@media (min-width: 1024px) {
+  .timetable-grid { display: table; }
+  .timetable-days { display: none; }
+}

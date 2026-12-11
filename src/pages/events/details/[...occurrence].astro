@@ -1,0 +1,60 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import Button from "../../../components/Button.astro";
+import EventDate from "../../../components/EventDate.astro";
+import Img from "../../../components/Img.astro";
+import { eventBuildTime, eventOccurrences } from "../../../lib/event-dates";
+import { absolute } from "../../../lib/search";
+import { html } from "../../../lib/url";
+import "../../../styles/events.css";
+
+export async function getStaticPaths() {
+  return eventOccurrences(await getCollection("events")).map((entry) => ({
+    params: { occurrence: entry.href.replace(/^\/events\/details\/|\/$/g, "") },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { event, startDate, endDate, start, end, href } = entry;
+const data = event.data;
+const location = data.online
+  ? data.online_url && { "@type": "VirtualLocation", url: data.online_url }
+  : data.venue && data.address && { "@type": "Place", name: data.venue, address: data.address };
+const structured = location && JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Event",
+  name: data.title,
+  startDate: data.start_time ? new Date(start).toISOString() : startDate,
+  endDate: data.end_time ? new Date(end).toISOString() : data.end_date || !data.start_time ? endDate : undefined,
+  eventAttendanceMode: `https://schema.org/${data.online ? "Online" : "Offline"}EventAttendanceMode`,
+  url: absolute(href, Astro.site),
+  location,
+  description: data.summary,
+  image: data.image ? absolute(data.image, Astro.site) : undefined,
+}).replace(/</g, "\\u003c");
+---
+<Base title={data.title} description={data.summary}>
+  {structured && <script type="application/ld+json" is:inline set:html={structured} />}
+  <article class="section">
+    <div class="container is-measure event-details">
+      <h1 class="title">{data.title}</h1>
+      {end < eventBuildTime && <p>This event has passed.</p>}
+      {data.summary && <p class="subtitle">{data.summary}</p>}
+      {data.image && <Img src={data.image} alt={data.image_alt ?? ""} priority sizes="(min-width: 769px) 42rem, 100vw" />}
+      <dl class="event-facts">
+        <div><dt>When</dt><dd><EventDate date={startDate} time={data.start_time} />
+          {(endDate !== startDate || data.end_time) && <> to <EventDate date={endDate} time={data.end_time} /></>}
+          {data.start_time && " UK time"}
+        </dd></div>
+        {(data.online || data.venue || data.address) && <div>
+          <dt>Where</dt><dd>{data.online ? (data.online_url ? <a href={data.online_url}>Online event page</a> : "Online") : [data.venue, data.address].filter(Boolean).join(", ")}</dd>
+        </div>}
+        {data.price && <div><dt>Price</dt><dd>{data.price}</dd></div>}
+      </dl>
+      {data.booking_url && end >= eventBuildTime && <Button link={data.booking_url} label="Book this event" />}
+      {event.rendered?.html && <div class="content" set:html={html(event.rendered.html)} />}
+    </div>
+  </article>
+</Base>

@@ -1,0 +1,24 @@
+---
+import SectionHead from "../SectionHead.astro";
+import Img from "../Img.astro";
+const { title, intro, people = [], first } = Astro.props;
+const initials = (name: string) => name.split(/\s+/).map((p) => p[0]).slice(0, 2).join("");
+const Item = first ? "h2" : "h3";
+---
+<section class="section">
+  <div class="container">
+    <SectionHead title={title} intro={intro} first={first} />
+    <ul class="columns is-multiline team-list">
+      {people.map((p: any) => (
+        <li class="column is-half-tablet is-one-quarter-desktop">
+          {p.photo
+            ? <Img class="person-photo" src={p.photo} alt="" decorative sizes="96px" width={96} height={96} />
+            : <span class="person-photo is-initials" aria-hidden="true">{initials(p.name)}</span>}
+          <Item class="person-name">{p.name}</Item>
+          {p.role && <p class="person-role">{p.role}</p>}
+          {p.bio && <p class="person-bio">{p.bio}</p>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

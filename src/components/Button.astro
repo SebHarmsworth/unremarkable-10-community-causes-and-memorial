@@ -1,0 +1,8 @@
+---
+import { url, isExternal } from "../lib/url";
+import Icon from "./Icon.astro";
+interface Props { label?: string; link?: string; kind?: "primary" | "outline" | "inverse"; class?: string }
+const { label, link, kind = "primary", class: extra } = Astro.props;
+const cls = { primary: "button is-primary", outline: "button", inverse: "button is-inverse" }[kind];
+---
+{label && link && <a class:list={[cls, extra]} href={url(link)}>{label}{isExternal(link) && <Icon name="external-link" class="is-external" label="(external site)" />}</a>}

@@ -1,0 +1,25 @@
+---
+import { getCollection } from "astro:content";
+import site from "../../data/site.json";
+import SectionHead from "../SectionHead.astro";
+import { url } from "../../lib/url";
+const { title = "Areas we cover", intro, first } = Astro.props;
+const settings = (site as { areas?: { label?: string; page?: string }[] }).areas ?? [];
+const local = new Set((await getCollection("pages", page => page.id.startsWith("areas/"))).map(page => page.id));
+const areas = settings.flatMap(({ label, page }) => {
+  if (!label?.trim()) return [];
+  const slug = page?.trim().replace(/^\/|\/$/g, "");
+  const id = slug?.startsWith("areas/") ? slug : slug && `areas/${slug}`;
+  return [{ label: label.trim(), link: id && local.has(id) ? url(id) : undefined }];
+});
+---
+{areas.length > 0 && (
+  <section class="section">
+    <div class="container is-measure">
+      <SectionHead title={title} intro={intro} first={first} />
+      <ul class="content">
+        {areas.map(({ label, link }) => <li>{link ? <a href={link}>{label}</a> : label}</li>)}
+      </ul>
+    </div>
+  </section>
+)}

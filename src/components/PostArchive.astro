@@ -1,0 +1,47 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Base from "../layouts/Base.astro";
+import PostCard from "./PostCard.astro";
+import { archivePage, postsPerPage, topics } from "../lib/archive";
+import { url } from "../lib/url";
+interface Props {
+  posts: CollectionEntry<"posts">[];
+  allPosts: CollectionEntry<"posts">[];
+  page?: number;
+  title?: string;
+  archiveBase?: string;
+}
+const { posts, allPosts, page = 1, title = "News", archiveBase = "/blog" } = Astro.props;
+const last = Math.ceil(posts.length / postsPerPage);
+const visible = posts.slice((page - 1) * postsPerPage, page * postsPerPage);
+const tags = topics(allPosts);
+---
+<Base title={page > 1 ? `${title} – Page ${page}` : title}>
+  <section class="section">
+    <div class="container">
+      <h1 class="title is-2">{title}{page > 1 && ` – Page ${page}`}</h1>
+      {tags.length > 0 && (
+        <nav aria-label="News topics" class="mb-5">
+          <ul class="buttons">
+            <li><a class="button is-small" href={url("/blog")} aria-current={archiveBase === "/blog" ? "page" : undefined}>All topics</a></li>
+            {tags.map((tag) => (
+              <li><a class="button is-small" href={url(`/blog/tag/${tag.slug}`)} aria-current={archiveBase === `/blog/tag/${tag.slug}` ? "page" : undefined}>{tag.title}</a></li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      {visible.length === 0 ? <p>No news yet.</p> : (
+        <div class="columns is-multiline">
+          {visible.map((post) => <div class="column is-one-third-desktop is-half-tablet"><PostCard post={post} level="h2" /></div>)}
+        </div>
+      )}
+      {last > 1 && (
+        <nav aria-label="News pages" class="buttons mt-5">
+          {page > 1 && <a class="button" rel="prev" href={url(archivePage(archiveBase, page - 1))}>Previous page</a>}
+          <span>Page {page} of {last}</span>
+          {page < last && <a class="button" rel="next" href={url(archivePage(archiveBase, page + 1))}>Next page</a>}
+        </nav>
+      )}
+    </div>
+  </section>
+</Base>

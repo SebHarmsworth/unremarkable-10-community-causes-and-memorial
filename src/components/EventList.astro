@@ -1,0 +1,26 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { eventOccurrences } from "../lib/event-dates";
+import { url } from "../lib/url";
+import EventDate from "./EventDate.astro";
+import Img from "./Img.astro";
+type Occurrence = ReturnType<typeof eventOccurrences<CollectionEntry<"events">>>[number];
+interface Props { occurrences: Occurrence[]; heading?: "h2" | "h3" | "h4"; thumbnails?: boolean }
+const { occurrences, heading: Heading = "h2", thumbnails = true } = Astro.props;
+---
+<ul class="event-list">
+  {occurrences.map(({ event, startDate, endDate, href }) => {
+    const { title, summary, venue, online, price, image, image_alt, start_time, end_time } = event.data;
+    return <li class="event-card">
+      {image && thumbnails && <Img src={image} alt={image_alt ?? ""} sizes="(min-width: 769px) 9rem, 100vw" />}
+      <div>
+        <Heading class="title is-5"><a href={url(href)}>{title}</a></Heading>
+        <p><EventDate date={startDate} time={start_time} />
+          {(endDate !== startDate || end_time) && <> to <EventDate date={endDate} time={end_time} /></>}
+        </p>
+        {(venue || online || price) && <p>{online ? "Online" : venue}{(venue || online) && price && " · "}{price}</p>}
+        {summary && <p>{summary}</p>}
+      </div>
+    </li>;
+  })}
+</ul>

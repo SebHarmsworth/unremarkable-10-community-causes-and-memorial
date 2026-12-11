@@ -1,0 +1,19 @@
+---
+import SectionHead from "../SectionHead.astro";
+const { title, intro, items = [], first } = Astro.props;
+const Item = first ? "h2" : "h3";
+---
+<section class="section">
+  <div class="container">
+    <SectionHead title={title} intro={intro} first={first} />
+    <ol class="columns steps-list">
+      {items.map((item: any, i: number) => (
+        <li class="column">
+          <span class="step" aria-hidden="true">{i + 1}</span>
+          <Item class="feature-title step-title">{item.title}</Item>
+          {item.text && <p class="feature-text">{item.text}</p>}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

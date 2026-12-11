@@ -1,0 +1,72 @@
+---
+// Contact form for Formspark (https://formspark.io). It's a plain HTML POST to forms.contact_action
+// in site settings (https://submit-form.com/FORM_ID), so it works with JavaScript turned off.
+// Hidden fields: _redirect sends the visitor to our /thanks page (an absolute address built from
+// SITE_URL and BASE_PATH), _append=false stops Formspark adding the message to that address, and
+// _gotcha is the honeypot. With no action set, the form is replaced by the contact details.
+import SectionHead from "../SectionHead.astro";
+import Icon from "../Icon.astro";
+import site from "../../data/site.json";
+import { url } from "../../lib/url";
+const { title, text, show_details = true, first } = Astro.props;
+const action = site.forms?.contact_action;
+const thanks = new URL(url("/thanks/"), Astro.site).href;
+const c = site.contact ?? {};
+const hasDetails = show_details && Boolean(c.phone || c.email || c.address || c.hours);
+const onContactPage = Astro.url.pathname.replace(/\/?$/, "/") === url("/contact/");
+---
+<section class="section">
+  <div class="container">
+    <SectionHead title={title} intro={text} first={first} />
+    <div class="columns is-8">
+      <div class="column is-7">
+        {action ? (
+          <form class="contact-form" method="post" action={action}>
+            <div class="field">
+              <label class="label" for="cf-name">Your name</label>
+              <div class="control"><input class="input" id="cf-name" name="name" autocomplete="name" required data-error="Enter your name." /></div>
+            </div>
+            <div class="field">
+              <label class="label" for="cf-email">Email address</label>
+              <div class="control"><input class="input" id="cf-email" name="email" type="email" autocomplete="email" required aria-describedby="cf-email-help" data-error="Enter an email address we can use to reply." /></div>
+              <p class="help" id="cf-email-help">We only use this to reply to you.</p>
+            </div>
+            <div class="field">
+              <label class="label" for="cf-message">Message</label>
+              <div class="control"><textarea class="textarea" id="cf-message" name="message" rows="5" required data-error="Add a short message."></textarea></div>
+            </div>
+            <div class="form-trap" aria-hidden="true" inert>
+              <label for="cf-gotcha">Leave this empty</label>
+              <input type="text" id="cf-gotcha" name="_gotcha" tabindex="-1" autocomplete="off" />
+            </div>
+            <input type="hidden" name="_redirect" value={thanks} />
+            <input type="hidden" name="_append" value="false" />
+            <button class="button is-primary" type="submit">Send message</button>
+          </form>
+        ) : (
+          <div class="notification is-info is-light">
+            {hasDetails ? (
+              <p>The contact form isn't connected yet. Email or phone us using the details here.</p>
+            ) : onContactPage ? (
+              <p>The contact form isn't connected yet.</p>
+            ) : (
+              <p>The contact form isn't connected yet. Please use the details on our <a href={url("/contact/")}>contact page</a>.</p>
+            )}
+          </div>
+        )}
+      </div>
+      {hasDetails && (
+        <div class="column">
+          <dl class="contact-details">
+            {c.phone && <><dt class="icon-text"><Icon name="phone" size={16} />Phone</dt><dd><a href={`tel:${c.phone.replace(/\s/g, "")}`}>{c.phone}</a></dd></>}
+            {c.email && <><dt class="icon-text"><Icon name="mail" size={16} />Email</dt><dd><a href={`mailto:${c.email}`}>{c.email}</a></dd></>}
+            {c.address && <><dt class="icon-text"><Icon name="map-pin" size={16} />Address</dt><dd>{c.address}</dd></>}
+            {c.hours && <><dt class="icon-text"><Icon name="clock" size={16} />Opening hours</dt><dd>{c.hours}</dd></>}
+          </dl>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<script>import "../../scripts/form-messages";</script>

@@ -1,0 +1,17 @@
+---
+import SectionHead from "../SectionHead.astro";
+const { title, items = [], first } = Astro.props;
+---
+<section class="section">
+  <div class="container">
+    <SectionHead title={title} first={first} />
+    <dl class="columns is-multiline stats">
+      {items.map((s: any) => (
+        <div class="column">
+          <dt class="stat-label">{s.label}</dt>
+          <dd class="stat-value">{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>

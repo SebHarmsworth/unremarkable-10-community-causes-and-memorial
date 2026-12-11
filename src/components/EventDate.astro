@@ -1,0 +1,6 @@
+---
+import { displayDate } from "../lib/event-dates";
+interface Props { date: string; time?: string }
+const { date, time } = Astro.props;
+---
+<time datetime={time ? `${date}T${time}` : date}>{displayDate(date)}{time && <> at {time}</>}</time>

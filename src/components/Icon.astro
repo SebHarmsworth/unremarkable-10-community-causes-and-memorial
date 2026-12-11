@@ -1,0 +1,12 @@
+---
+// An icon from the framework's sprite (public/unremarkable/icons/sprite.svg, Tabler Icons, MIT).
+// Names are the sprite's ids without "icon-": phone, mail, map-pin, brand-instagram…
+// Decorative by default (hidden from screen readers). Give a `label` when the icon is the only
+// thing that says what it means; it is then announced as an image with that name.
+import { asset } from "../lib/url";
+
+interface Props { name: string; size?: 16 | 20 | 24; label?: string; class?: string }
+const { name, size, label, class: extra } = Astro.props;
+const a11y = label ? { role: "img", "aria-label": label } : { "aria-hidden": "true" };
+---
+<svg class:list={["icon", size && `is-${size}`, extra]} focusable="false" {...a11y}><use href={asset(`/unremarkable/icons/sprite.svg#icon-${name}`)} /></svg>

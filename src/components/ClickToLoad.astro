@@ -1,0 +1,49 @@
+---
+// A third-party embed that loads only when the visitor asks (UR-004). Until then the page makes no
+// request to the provider: no iframe, no thumbnail, just a notice, a "Load" button and a plain link.
+// The button appears only when JavaScript runs; the link works without it.
+interface Props {
+  src: string;          // iframe address, used only after the click
+  frameTitle: string;   // iframe title for screen readers
+  notice: string;
+  privacyUrl: string;
+  privacyLabel: string;
+  button: string;
+  link: string;
+  linkLabel: string;
+  kind: "map" | "video" | "booking";
+  allow?: string;
+  referrerpolicy?: string;
+}
+const { src, frameTitle, notice, privacyUrl, privacyLabel, button, link, linkLabel, kind, allow, referrerpolicy } = Astro.props;
+---
+<div class:list={["embed", `is-${kind}`]} data-embed data-src={src} data-title={frameTitle}
+  data-allow={allow} data-referrerpolicy={referrerpolicy}>
+  <div class="embed-frame">
+    <div class="embed-placeholder">
+      <p class="embed-notice">{notice} <a href={privacyUrl} rel="noopener">{privacyLabel}</a></p>
+      <button type="button" class="button is-primary" data-embed-load hidden>{button}</button>
+    </div>
+  </div>
+  <p class="embed-link"><a href={link} rel="noopener">{linkLabel}</a></p>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>("[data-embed]")) {
+    const button = box.querySelector<HTMLButtonElement>("[data-embed-load]");
+    const frame = box.querySelector<HTMLElement>(".embed-frame");
+    if (!button || !frame) continue;
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const d = box.dataset;
+      const iframe = document.createElement("iframe");
+      iframe.src = d.src!;
+      iframe.title = d.title!;
+      if (d.allow) { iframe.allow = d.allow; iframe.allowFullscreen = true; }
+      if (d.referrerpolicy) iframe.referrerPolicy = d.referrerpolicy as ReferrerPolicy;
+      frame.replaceChildren(iframe);
+      box.classList.add("is-loaded");
+      iframe.focus();
+    }, { once: true });
+  }
+</script>

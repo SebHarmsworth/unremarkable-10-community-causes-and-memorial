@@ -1,0 +1,42 @@
+---
+// Every file in src/content/pages becomes a page: index.md is the home page, about.md is /about.
+import Breadcrumb from "../components/Breadcrumb.astro";
+import { getCollection, getEntry } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Section from "../components/Section.astro";
+import { html } from "../lib/url";
+
+export async function getStaticPaths() {
+  const pages = await getCollection("pages", (p) => p.id !== "404");
+  return pages.map((page) => ({
+    params: { slug: page.id === "index" ? undefined : page.id },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props;
+const parts = page.id.split("/");
+const parent = parts.length > 1 ? await getEntry("pages", parts.slice(0, -1).join("/")) : undefined;
+const parents = [{ label: "Home", link: "/" }, ...(parent ? [{ label: parent.data.title, link: parent.id }] : [])];
+
+const sections = page.data.sections.filter((block) => {
+  if (block._block === "downloads") return block.entries.length > 0;
+  if (block._block === "credentials") return block.entries.some((entry) => entry.name.trim());
+  if (block._block === "regulated_information") return Boolean(block.information?.trim());
+  return true;
+});
+const hasBody = Boolean(page.body?.trim());
+const firstIsHeading = sections.length > 0;
+---
+<Base title={page.data.title} description={page.data.description} noindex={page.data.noindex}>
+  {parts.length > 1 && <div class="container pt-4"><Breadcrumb {parents} title={page.data.title} /></div>}
+  {sections.map((block, index) => <Section block={block} index={index} />)}
+  {hasBody && (
+    <section class="section">
+      <div class="container is-measure">
+        {!firstIsHeading && <h1 class="title is-2">{page.data.title}</h1>}
+        <div class="content" set:html={html(page.rendered?.html)} />
+      </div>
+    </section>
+  )}
+</Base>

@@ -1,0 +1,25 @@
+---
+import Button from "../Button.astro";
+import { html } from "../../lib/url";
+import Img from "../Img.astro";
+import { SIZES } from "../../lib/images";
+const { title, body, image, image_alt = "", image_side = "right", layout = "side-by-side", button, first } = Astro.props;
+const arrangement = image ? layout : "side-by-side";
+const Tag = first ? "h1" : "h2";
+---
+<section class="section">
+  <div class="container">
+    <div class:list={["columns is-vcentered is-8", `media-layout-${arrangement}`, { "is-image-left": image_side === "left" && arrangement !== "image-above" }]}>
+      <div class="column media-panel">
+        {title && <Tag class="title is-3">{title}</Tag>}
+        {body && <div class="content" set:html={html(body)} />}
+        <Button {...button} kind="outline" />
+      </div>
+      {image && (
+        <div class="column media-image">
+          <Img class="block-image is-4by3" src={image} alt={image_alt} priority={first} sizes={arrangement === "side-by-side" ? SIZES.media : "100vw"} />
+        </div>
+      )}
+    </div>
+  </div>
+</section>

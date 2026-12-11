@@ -1,0 +1,38 @@
+---
+import { getCollection } from "astro:content";
+import SectionHead from "../SectionHead.astro";
+import Img from "../Img.astro";
+import Button from "../Button.astro";
+import { itemHref } from "../../lib/items";
+import { url } from "../../lib/url";
+const { title, intro, kind, tag, selected = [], layout = "cards", more, first } = Astro.props;
+const items = (await getCollection("items", (item) =>
+  item.data.kind === kind &&
+  (!tag?.trim() || item.data.tags.some((value) => value.toLowerCase() === tag.trim().toLowerCase())) &&
+  (!selected.length || (item.filePath && selected.includes(item.filePath)))))
+  .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title));
+const CardTitle = first ? "h2" : "h3";
+---
+{items.length > 0 && (
+<section class="section">
+  <div class="container">
+    <SectionHead title={title} intro={intro} first={first} />
+    <ul class:list={{ "columns is-multiline": layout === "cards" }}>
+      {items.map((item) => (
+        <li class={layout === "cards" ? "column is-half-tablet is-one-third-desktop" : "mb-4"}>
+          <div class={layout === "cards" ? "box" : undefined}>
+            {item.data.image && <Img src={item.data.image} alt={item.data.image_alt ?? ""} width={640} height={360} />}
+            <CardTitle class="title is-5">
+              {item.body?.trim() ? <a href={url(itemHref(item))}>{item.data.title}</a> : item.data.title}
+            </CardTitle>
+            {item.data.summary && <p>{item.data.summary}</p>}
+            {item.data.price && <p>{item.data.price}</p>}
+            {item.data.duration && <p>{item.data.duration}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+    <Button {...more} kind="outline" />
+  </div>
+</section>
+)}

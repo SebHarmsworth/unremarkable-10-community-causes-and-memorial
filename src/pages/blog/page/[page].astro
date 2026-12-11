@@ -1,0 +1,15 @@
+---
+import { isLivePost } from "../../../lib/post-dates";
+import { getCollection } from "astro:content";
+import PostArchive from "../../../components/PostArchive.astro";
+import { postsPerPage } from "../../../lib/archive";
+export async function getStaticPaths() {
+  const posts = (await getCollection("posts", isLivePost))
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id));
+  return Array.from({ length: Math.max(0, Math.ceil(posts.length / postsPerPage) - 1) }, (_, index) => ({
+    params: { page: String(index + 2) }, props: { posts, page: index + 2 },
+  }));
+}
+const { posts, page } = Astro.props;
+---
+<PostArchive posts={posts} allPosts={posts} page={page} />

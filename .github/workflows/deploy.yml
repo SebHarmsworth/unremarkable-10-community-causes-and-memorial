@@ -1,0 +1,58 @@
+# Builds the site and publishes it to GitHub Pages on every push to main, including the
+# commits Unremarkable CMS makes when someone saves an edit, and once a day if you turn on
+# the schedule below.
+# One-off setup: Settings → Pages → Build and deployment → Source: GitHub Actions.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Optional daily build, so news posts dated in the future appear on their day (UR-072).
+  # To turn it on, remove the "# " from the three lines below and save.
+  # schedule:
+  #   - cron: "17 5 * * *"
+  #     timezone: "Europe/London"
+  # GitHub may run scheduled builds late, or drop them, when it is busy (worst at the start of
+  # each hour, hence 5:17), and it turns schedules off in a public repository after 60 days
+  # with no activity. See https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci
+      - run: npm run build
+        env:
+          # https://name.github.io/repo for a project site, or the custom domain if one is set.
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path || '/' }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

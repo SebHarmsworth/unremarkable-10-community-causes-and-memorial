@@ -1,0 +1,14 @@
+---
+import type { TimetableEntry } from "../lib/event-schema";
+interface Props { entry: TimetableEntry; includeStart?: boolean }
+const { entry, includeStart } = Astro.props;
+---
+<div class="timetable-session">
+  <strong>{entry.title}</strong>
+  {(includeStart || entry.end) && (
+    <p>{includeStart && <time datetime={entry.start}>{entry.start}</time>}
+      {entry.end && <>{includeStart ? " to " : "Until "}<time datetime={entry.end}>{entry.end}</time></>}
+    </p>
+  )}
+  {entry.details && <p>{entry.details}</p>}
+</div>

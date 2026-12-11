@@ -1,0 +1,19 @@
+---
+import SectionHead from "../SectionHead.astro";
+const { title, items = [], layout = "standard", first } = Astro.props;
+---
+<section class="section">
+  <div class="container">
+    <SectionHead title={title} first={first} />
+    <div class="columns is-multiline">
+      {items.map((t: any, index: number) => (
+        <div class:list={["column", { "is-full quote-lead": layout === "large" && index === 0, "is-one-third-desktop is-half-tablet": layout === "three" }]}>
+          <figure class="quote">
+            <blockquote>{t.quote}</blockquote>
+            <figcaption><strong>{t.name}</strong>{t.role && <>, {t.role}</>}</figcaption>
+          </figure>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

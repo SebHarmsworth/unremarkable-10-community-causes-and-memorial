@@ -1,0 +1,45 @@
+---
+import type { TimetableEntry as Entry } from "../../lib/event-schema";
+import { weekdays, weekdayNames } from "../../lib/event-dates";
+import SectionHead from "../SectionHead.astro";
+import TimetableEntry from "../TimetableEntry.astro";
+import "../../styles/events.css";
+
+interface Props { title?: string; intro?: string; entries: Entry[]; first?: boolean }
+const { title = "Weekly timetable", intro, entries, first } = Astro.props;
+const ordered = [...entries].sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
+const times = [...new Set(ordered.map(({ start }) => start))];
+const Day = first ? "h2" : "h3";
+---
+<section class="section">
+  <div class="container">
+    <SectionHead {title} {intro} {first} />
+    {times.length === 0 ? <p>No sessions are listed.</p> : <>
+      <table class="timetable-grid">
+        <caption class="is-sr-only">{title}</caption>
+        <thead>
+          <tr><th scope="col">Start</th>{weekdayNames.map((day) => <th scope="col">{day}</th>)}</tr>
+        </thead>
+        <tbody>
+          {times.map((time) => <tr>
+            <th scope="row"><time datetime={time}>{time}</time></th>
+            {weekdays.map((day) => <td>
+              {ordered.filter((entry) => entry.day === day && entry.start === time).map((entry) => <TimetableEntry {entry} />)}
+            </td>)}
+          </tr>)}
+        </tbody>
+      </table>
+      <div class="timetable-days">
+        {weekdays.map((day, index) => {
+          const sessions = ordered.filter((entry) => entry.day === day);
+          return sessions.length > 0 && (
+            <>
+              <Day class="title is-5">{weekdayNames[index]}</Day>
+              <ul>{sessions.map((entry) => <li><TimetableEntry {entry} includeStart /></li>)}</ul>
+            </>
+          );
+        })}
+      </div>
+    </>}
+  </div>
+</section>

@@ -1,0 +1,26 @@
+---
+import type { TermDate } from "../../lib/event-schema";
+import SectionHead from "../SectionHead.astro";
+import EventDate from "../EventDate.astro";
+import "../../styles/events.css";
+
+interface Props { title?: string; intro?: string; entries: TermDate[]; first?: boolean }
+const { title = "Term dates", intro, entries, first } = Astro.props;
+const ordered = [...entries].sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
+---
+<section class="section">
+  <div class="container is-measure">
+    <SectionHead {title} {intro} {first} />
+    {ordered.length === 0 ? <p>No dates are listed.</p> : (
+      <ul class="event-list">
+        {ordered.map(({ title: name, start, end, details }) => <li class="event-card">
+          <div>
+            <p><strong>{name}</strong></p>
+            <p><EventDate date={start} />{end && end !== start && <> to <EventDate date={end} /></>}</p>
+            {details && <p>{details}</p>}
+          </div>
+        </li>)}
+      </ul>
+    )}
+  </div>
+</section>

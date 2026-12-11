@@ -1,0 +1,22 @@
+---
+import { isLivePost } from "../../lib/post-dates";
+import { getCollection } from "astro:content";
+import SectionHead from "../SectionHead.astro";
+import PostCard from "../PostCard.astro";
+import { url } from "../../lib/url";
+const { title = "News", count = 3, first } = Astro.props;
+const posts = (await getCollection("posts", isLivePost))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, count);
+---
+{posts.length > 0 && (
+  <section class="section">
+    <div class="container">
+      <SectionHead title={title} first={first} />
+      <div class="columns is-multiline">
+        {posts.map((post) => <div class="column is-one-third-desktop is-half-tablet"><PostCard post={post} /></div>)}
+      </div>
+      <p><a href={url("/blog")}>All news</a></p>
+    </div>
+  </section>
+)}

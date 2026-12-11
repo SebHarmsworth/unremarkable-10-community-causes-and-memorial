@@ -1,0 +1,78 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import Base from "../../layouts/Base.astro";
+import Img from "../../components/Img.astro";
+import Gallery from "../../components/sections/Gallery.astro";
+import { itemHref, itemKinds } from "../../lib/items";
+import { absolute } from "../../lib/search";
+import { asset, html, url } from "../../lib/url";
+
+export async function getStaticPaths() {
+  const items = await getCollection("items", (item) => Boolean(item.body?.trim()));
+  const projects = items.filter((item) => item.data.kind === "project")
+    .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title));
+  const links = projects.map((item) => ({ title: item.data.title, href: itemHref(item) }));
+  const positions = new Map(projects.map((item, index) => [item.id, index]));
+  return items.map((item) => {
+    const position = positions.get(item.id);
+    return {
+      params: { kind: itemKinds[item.data.kind], item: item.id.split("/").at(-1) },
+      props: {
+        item,
+        previous: position === undefined ? undefined : links[position - 1],
+        next: position === undefined ? undefined : links[position + 1],
+      },
+    };
+  });
+}
+const { item, previous, next } = Astro.props;
+const data = item.data;
+// Home, then the page that lists this kind (such as /services/) when the site has one.
+const listing = await getEntry("pages", itemKinds[data.kind]);
+const parents = [{ label: "Home", link: "/" }, ...(listing ? [{ label: listing.data.title, link: `/${listing.id}/` }] : [])];
+const isProject = data.kind === "project";
+const facts = [
+  { label: "Client", value: data.client },
+  { label: "Location", value: data.location },
+  { label: "Year", value: data.year },
+  { label: "Credits", value: data.credits },
+].filter(({ value }) => value?.trim());
+const details = isProject
+  ? [data.price, data.duration]
+  : [data.price, data.duration, data.credits, data.role, data.qualifications, data.location, data.status];
+const types = { service: "Service", product: "Product", person: "Person" } as const;
+const type = types[data.kind as keyof typeof types];
+const structured = type && JSON.stringify({
+  "@context": "https://schema.org", "@type": type, name: data.title,
+  description: data.summary, image: data.image ? absolute(asset(data.image), Astro.site) : undefined,
+}).replace(/</g, "\\u003c");
+---
+<Base title={data.title} description={data.summary}>
+  {structured && <script type="application/ld+json" is:inline set:html={structured} />}
+  <div class="container pt-4"><Breadcrumb {parents} title={data.title} /></div>
+  <article class="section">
+    <div class="container is-measure">
+      <h1 class="title is-2">{data.title}</h1>
+      {data.summary && <p class="subtitle is-5">{data.summary}</p>}
+      {data.image && <Img src={data.image} alt={data.image_alt ?? ""} width={960} height={540} priority
+        class={isProject ? "project-hero" : undefined} sizes={isProject ? "(min-width: 720px) 672px, 92vw" : undefined} />}
+      {isProject && facts.length > 0 && (
+        <dl class="project-facts my-5">
+          {facts.map(({ label, value }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>
+      )}
+      {details.filter(Boolean).map((value) => <p>{value}</p>)}
+      <div class="content" set:html={html(item.rendered?.html)} />
+    </div>
+    {isProject && Boolean(data.gallery?.length) && <Gallery title="Project photos" images={data.gallery} />}
+    {isProject && (previous || next) && (
+      <nav class="project-navigation container is-measure mt-5" aria-label="More projects">
+        <ul>
+          {previous && <li><a href={url(previous.href)} rel="prev">Previous project: {previous.title}</a></li>}
+          {next && <li><a href={url(next.href)} rel="next">Next project: {next.title}</a></li>}
+        </ul>
+      </nav>
+    )}
+  </article>
+</Base>

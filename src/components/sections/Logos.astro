@@ -1,0 +1,17 @@
+---
+import SectionHead from "../SectionHead.astro";
+import { url } from "../../lib/url";
+import Img from "../Img.astro";
+const { title, items = [], first } = Astro.props;
+---
+<section class="section">
+  <div class="container">
+    <SectionHead title={title} first={first} centred />
+    <ul class="logo-row">
+      {items.map((l: any) => {
+        const inner = l.image ? <Img src={l.image} alt={l.name} displayHeight={40} /> : <span>{l.name}</span>;
+        return <li>{l.link ? <a href={url(l.link)}>{inner}</a> : inner}</li>;
+      })}
+    </ul>
+  </div>
+</section>

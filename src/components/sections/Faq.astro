@@ -1,0 +1,18 @@
+---
+import SectionHead from "../SectionHead.astro";
+import Icon from "../Icon.astro";
+const { title, items = [], first } = Astro.props;
+---
+<section class="section">
+  <div class="container is-measure">
+    <SectionHead title={title} first={first} />
+    <div class="accordion">
+      {items.map((q: any) => (
+        <details>
+          <summary><span>{q.question}</span><Icon name="chevron-down" /></summary>
+          <div class="accordion-body"><p>{q.answer}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,19 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import EventList from "../../components/EventList.astro";
+import EventDate from "../../components/EventDate.astro";
+import { eventBuildTime, eventBuildDate, eventOccurrences } from "../../lib/event-dates";
+import "../../styles/events.css";
+
+const past = eventOccurrences(await getCollection("events")).filter(({ end }) => end < eventBuildTime).reverse();
+---
+<Base title="Past events" noindex={past.length === 0}>
+  <section class="section">
+    <div class="container is-measure">
+      <h1 class="title">Past events</h1>
+      {past.length ? <EventList occurrences={past} thumbnails={false} /> : <p>No past events are listed.</p>}
+      <p class="event-updated">Updated on <EventDate date={eventBuildDate} />.</p>
+    </div>
+  </section>
+</Base>

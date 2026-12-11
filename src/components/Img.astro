@@ -1,0 +1,79 @@
+---
+// Every content image (an upload from Unremarkable CMS, stored as "/images/name.jpg") goes through here.
+// It serves the AVIF, WebP and JPEG copies made by scripts/build-images.mjs, with srcset and sizes so
+// phones get a small file, and width and height so nothing moves while the image loads (UR-022).
+// If there are no copies (SVG, GIF, `astro dev` before `npm run images`), it shows the original.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { asset } from "../lib/url";
+
+type Variant = { w: number; src: string };
+type Entry = { width: number; height: number; vector?: boolean; fallback?: string; variants?: Record<string, Variant[]> };
+
+interface Props {
+  src: string;
+  alt?: string;
+  /** Use only when adjacent content already conveys the image’s information. */
+  decorative?: boolean;
+  /** How wide the image shows, as an HTML sizes value, such as "(min-width: 769px) 50vw, 100vw". */
+  sizes?: string;
+  /** Shows at a fixed height (logos): sizes and width come from the image's own shape. */
+  displayHeight?: number;
+  /** The page's main image, near the top: load it first. Everything else waits until it's scrolled near. */
+  priority?: boolean;
+  /** Set false for small images always at the top, such as the header logo: load now, but not first. */
+  lazy?: boolean;
+  /** Width and height to use when the image's own size isn't known. */
+  width?: number;
+  height?: number;
+  class?: string;
+}
+
+let manifest: Record<string, Entry> = {};
+try {
+  manifest = JSON.parse(readFileSync(join(process.cwd(), "public/generated-images/manifest.json"), "utf8")).images ?? {};
+} catch {
+  // No copies made yet: originals are used.
+}
+
+const { src, alt = "", decorative = false, sizes, displayHeight, priority = false, lazy = true, width = 640, height = 480, class: className } = Astro.props;
+if (import.meta.env.PROD && !decorative && !alt.trim()) {
+  console.warn(`[site-publish-check] ${Astro.url.pathname}: Image ${src} has no description.`);
+}
+const entry = manifest[src.split(/[?#]/)[0]];
+const w = entry?.width ?? width;
+const h = entry?.height ?? height;
+const shownWidth = displayHeight ? Math.round((displayHeight * w) / h) : undefined;
+const sizesValue = shownWidth && entry ? `${shownWidth}px` : sizes;
+
+const MIME: Record<string, string> = { avif: "image/avif", webp: "image/webp" };
+const srcset = (list: Variant[]) => list.map((v) => `${asset(v.src)} ${v.w}w`).join(", ");
+const variants = entry?.variants;
+const fallbackList = variants && entry?.fallback ? variants[entry.fallback] : undefined;
+// The <img> fallback: the copy nearest 768 wide (or the logo's shown width at 2x), so old browsers don't get the largest.
+const target = shownWidth ? shownWidth * 2 : 768;
+const fallbackSrc = fallbackList?.length
+  ? asset((fallbackList.find((v) => v.w >= target) ?? fallbackList.at(-1)!).src)
+  : asset(src);
+
+const imgAttrs = {
+  class: className,
+  alt,
+  // A logo whose shape isn't known gets only its height, as the browser can work out the width.
+  width: displayHeight ? (entry ? shownWidth : undefined) : w,
+  height: displayHeight ?? h,
+  loading: priority || !lazy ? "eager" : "lazy",
+  decoding: priority ? undefined : "async",
+  fetchpriority: priority ? "high" : undefined,
+} as const;
+---
+{fallbackList?.length ? (
+  <picture>
+    {Object.entries(MIME).map(([format, type]) => variants![format]?.length && (
+      <source type={type} srcset={srcset(variants![format])} sizes={sizesValue} />
+    ))}
+    <img src={fallbackSrc} srcset={srcset(fallbackList)} sizes={sizesValue} {...imgAttrs} />
+  </picture>
+) : (
+  <img src={fallbackSrc} {...imgAttrs} />
+)}

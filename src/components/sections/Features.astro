@@ -1,0 +1,31 @@
+---
+import Icon from "../Icon.astro";
+import Img from "../Img.astro";
+import SectionHead from "../SectionHead.astro";
+const { title, intro, columns = "3", items = [], layout = "dots", first } = Astro.props;
+const width = { "2": "is-half", "3": "is-one-third", "4": "is-one-quarter" }[columns as "2" | "3" | "4"];
+const Item = first ? "h2" : "h3";
+---
+<section class="section">
+  <div class="container">
+    <SectionHead title={title} intro={intro} first={first} />
+    <div class="columns is-multiline">
+      {items.map((item: any, index: number) => (
+        <div class:list={["column", width]}>
+          <div class="feature">
+            {layout === "images" && item.image && (
+              <Img class="feature-image" src={item.image} alt={item.image_alt || ""} sizes="(min-width: 769px) 33vw, 100vw" />
+            )}
+            <Item class="feature-title">
+              {layout === "icons" && item.icon && <Icon name={item.icon} size={24} class="feature-icon" />}
+              {layout === "numbered" && <span class="feature-number" aria-hidden="true">{index + 1}.</span>}
+              {layout === "dots" && item.colour && <span class:list={["dot", `dot-${item.colour}`]} aria-hidden="true"></span>}
+              {item.title}
+            </Item>
+            {item.text && <p class="feature-text">{item.text}</p>}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,25 @@
+---
+// A Google Map that loads only when the visitor presses "Load map". See ClickToLoad.astro.
+import SectionHead from "../SectionHead.astro";
+import ClickToLoad from "../ClickToLoad.astro";
+import { googleMap, PRIVACY } from "../../lib/embeds";
+const { title, text, place, embed_url, link, first } = Astro.props;
+const map = googleMap(place, embed_url, link);
+---
+<section class="section">
+  <div class="container">
+    <SectionHead title={title} intro={text} first={first} />
+    <ClickToLoad
+      kind="map"
+      src={map.embed}
+      frameTitle={`Google Map: ${title || place}`}
+      notice="Google Maps is provided by Google. Loading the map sends your IP address and browser request to Google."
+      privacyUrl={PRIVACY.google}
+      privacyLabel="Google's privacy policy"
+      button="Load map"
+      link={map.open}
+      linkLabel="Open Google Maps"
+      referrerpolicy="no-referrer-when-downgrade"
+    />
+  </div>
+</section>

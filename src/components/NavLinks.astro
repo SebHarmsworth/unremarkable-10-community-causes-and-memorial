@@ -1,0 +1,65 @@
+---
+import Icon from "./Icon.astro";
+import { isCurrent, isExternal, url } from "../lib/url";
+type Link = { label: string; link?: string };
+interface Props { items: (Link & { children?: Link[] })[]; current: string; action?: Link }
+const { items, current, action } = Astro.props;
+---
+<ul class="navbar-end">
+  {items.map((item, index) => {
+    const children = (item.children ?? []).filter((child) => child.label?.trim() && child.link?.trim());
+    const id = `site-subnav-${index}`;
+    // A child page (or the group's own link) is open: mark the button as the current section.
+    // aria-current isn't used on a button, so screen readers get hidden text instead.
+    const inSection = children.length > 0 && (children.some((child) => isCurrent(child.link, current)) || Boolean(item.link && isCurrent(item.link, current)));
+    return (
+      <li class:list={{ "site-nav-group": children.length > 0 }} data-nav-group={children.length > 0 ? "" : undefined}>
+        {children.length > 0 ? (
+          <>
+            <button type="button" class:list={["navbar-item site-nav-disclosure", { "is-current-section": inSection }]} data-nav-disclosure aria-controls={id} aria-expanded="true" hidden>
+              <span>{item.label}{inSection && <span class="is-sr-only"> (current section)</span>}</span> <span aria-hidden="true">▾</span>
+            </button>
+            <ul id={id} class="site-nav-children">
+              {item.link && <li><a class="navbar-item" href={url(item.link)} aria-current={isCurrent(item.link, current) ? "page" : undefined}>{item.label}</a></li>}
+              {children.map((child) => (
+                <li><a class="navbar-item" href={url(child.link)} aria-current={isCurrent(child.link, current) ? "page" : undefined}>{child.label}{isExternal(child.link) && <Icon name="external-link" class="is-external" label="(external site)" />}</a></li>
+              ))}
+            </ul>
+          </>
+        ) : item.link ? (
+          <a class="navbar-item" href={url(item.link)} aria-current={isCurrent(item.link, current) ? "page" : undefined}>{item.label}{isExternal(item.link) && <Icon name="external-link" class="is-external" label="(external site)" />}</a>
+        ) : null}
+      </li>
+    );
+  })}
+  {action && (
+    <li class="navbar-item"><a class="button is-primary" href={url(action.link)}>{action.label}{isExternal(action.link) && <Icon name="external-link" class="is-external" label="(external site)" />}</a></li>
+  )}
+</ul>
+
+<script>
+  for (const group of document.querySelectorAll<HTMLElement>("[data-nav-group]")) {
+    const button = group.querySelector<HTMLButtonElement>("[data-nav-disclosure]");
+    const panel = group.querySelector<HTMLElement>(".site-nav-children");
+    if (!button || !panel) continue;
+    function setOpen(open: boolean) {
+      button!.setAttribute("aria-expanded", String(open));
+      panel!.hidden = !open;
+    }
+    setOpen(false);
+    button.hidden = false;
+    button.addEventListener("click", () => setOpen(panel.hidden));
+    group.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || panel.hidden) return;
+      event.stopPropagation();
+      setOpen(false);
+      button.focus();
+    });
+    group.addEventListener("focusout", (event) => {
+      if (event.relatedTarget instanceof Node && !group.contains(event.relatedTarget)) setOpen(false);
+    });
+    document.addEventListener("click", (event) => {
+      if (event.target instanceof Node && !group.contains(event.target)) setOpen(false);
+    });
+  }
+</script>

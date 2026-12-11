@@ -1,0 +1,12 @@
+---
+import SectionHead from "../SectionHead.astro";
+const { title, information, first } = Astro.props;
+---
+{information?.trim() && (
+  <section class="section">
+    <div class="container is-measure">
+      <SectionHead title={title} first={first} />
+      <div class="content" style="white-space: pre-line; overflow-wrap: anywhere">{information}</div>
+    </div>
+  </section>
+)}

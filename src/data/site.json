@@ -1,0 +1,64 @@
+{
+  "name": "Willow Steps Community",
+  "tagline": "Space to meet and make things together",
+  "description": "Find an activity, ask about access or get involved in organising a gathering.",
+  "theme": {
+    "preset": "quiet-purpose"
+  },
+  "header_layout": "centred",
+  "footer_layout": "columns",
+  "mobile_call_bar": false,
+  "nav": [
+    {
+      "label": "What we do",
+      "link": "/what-we-do/"
+    },
+    {
+      "label": "Get involved",
+      "link": "/get-involved/"
+    },
+    {
+      "label": "Events",
+      "link": "/events/"
+    },
+    {
+      "label": "Policies",
+      "link": "/policies/"
+    },
+    {
+      "label": "About",
+      "link": "/about/"
+    },
+    {
+      "label": "Contact",
+      "link": "/contact/"
+    }
+  ],
+  "main_action": {
+    "label": "Get involved",
+    "link": "/get-involved/"
+  },
+  "contact": {},
+  "footer": {
+    "text": "Willow Steps Community is a fictional example.",
+    "columns": [
+      {
+        "title": "Site information",
+        "links": [
+          {
+            "label": "Privacy",
+            "link": "/privacy/"
+          },
+          {
+            "label": "Terms",
+            "link": "/terms/"
+          },
+          {
+            "label": "Accessibility",
+            "link": "/accessibility/"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,154 @@
+---
+import Img from "../Img.astro";
+import SectionHead from "../SectionHead.astro";
+import { asset } from "../../lib/url";
+import "../../styles/gallery.css";
+
+interface Props {
+  title: string;
+  intro?: string;
+  layout?: "grid" | "masonry" | "row";
+  images?: { image: string; alt: string; caption?: string; credit?: string }[];
+  first?: boolean;
+}
+
+const { title, intro, layout = "grid", images = [], first } = Astro.props;
+const sizes = layout === "row"
+  ? "(min-width: 1280px) 1120px, calc(100vw - 48px)"
+  : "(min-width: 1024px) 350px, (min-width: 600px) 46vw, calc(100vw - 32px)";
+---
+<section class="section">
+  <div class="container">
+    <SectionHead {title} {intro} {first} />
+    {images.length > 0 && (
+      <photo-gallery>
+        <ul role="list" class:list={["photo-gallery", `photo-gallery-${layout}`]}>
+          {images.map(({ image, alt, caption, credit }) => (
+            <li>
+              <figure>
+                <a href={asset(image)} data-gallery-thumbnail>
+                  <Img src={image} {alt} {sizes} />
+                  <span class="is-sr-only">(opens a larger view)</span>
+                </a>
+                {(caption || credit) && (
+                  <figcaption class="photo-caption">
+                    {caption && <span>{caption}</span>}
+                    {credit && <span>Photo: {credit}</span>}
+                  </figcaption>
+                )}
+              </figure>
+              <template>
+                <figure>
+                  <Img src={image} {alt} sizes="(min-width: 1100px) 960px, 90vw" lazy={false} />
+                  {(caption || credit) && (
+                    <figcaption class="photo-caption">
+                      {caption && <span>{caption}</span>}
+                      {credit && <span>Photo: {credit}</span>}
+                    </figcaption>
+                  )}
+                </figure>
+              </template>
+            </li>
+          ))}
+        </ul>
+        <dialog class="photo-lightbox" aria-label={`${title} · image viewer`}>
+          <div class="photo-lightbox-controls">
+            <button type="button" class="button" data-gallery-close autofocus>Close</button>
+            {images.length > 1 && (
+              <>
+                <button type="button" class="button" data-gallery-prev>Previous</button>
+                <button type="button" class="button" data-gallery-next>Next</button>
+              </>
+            )}
+          </div>
+          <p class="photo-lightbox-status" role="status" aria-atomic="true"></p>
+          <div class="photo-lightbox-image"></div>
+        </dialog>
+      </photo-gallery>
+    )}
+  </div>
+</section>
+
+<script>
+  class PhotoGallery extends HTMLElement {
+    connectedCallback() {
+      const dialog = this.querySelector("dialog");
+      const status = this.querySelector<HTMLElement>(".photo-lightbox-status");
+      const stage = this.querySelector<HTMLElement>(".photo-lightbox-image");
+      const thumbnails = [...this.querySelectorAll<HTMLAnchorElement>("[data-gallery-thumbnail]")];
+      const images = [...this.querySelectorAll("template")];
+      if (!dialog || !status || !stage || typeof dialog.showModal !== "function" || !images.length) return;
+
+      let index = 0;
+      let trigger: HTMLAnchorElement | undefined;
+
+      const show = (next: number) => {
+        index = (next + images.length) % images.length;
+        stage.replaceChildren(images[index].content.cloneNode(true));
+        const description = stage.querySelector("img")?.alt ?? "";
+        status.textContent = `Image ${index + 1} of ${images.length}. ${description}`;
+      };
+
+      thumbnails.forEach((thumbnail, position) => {
+        thumbnail.addEventListener("click", (event) => {
+          if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+          try {
+            dialog.showModal();
+          } catch {
+            return;
+          }
+          event.preventDefault();
+          trigger = thumbnail;
+          show(position);
+        });
+      });
+
+      this.querySelector("[data-gallery-close]")?.addEventListener("click", () => dialog.close());
+      // A click on the backdrop lands on the dialog itself, outside its box: close the viewer.
+      // Both the press and the release must be on the backdrop, so a drag out of the viewer doesn't close it.
+      const onBackdrop = (event: MouseEvent) => {
+        if (event.target !== dialog) return false;
+        const box = dialog.getBoundingClientRect();
+        return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+      };
+      let pressedBackdrop = false;
+      dialog.addEventListener("pointerdown", (event) => { pressedBackdrop = onBackdrop(event); });
+      dialog.addEventListener("click", (event) => {
+        if (pressedBackdrop && onBackdrop(event)) dialog.close();
+        pressedBackdrop = false;
+      });
+      this.querySelector("[data-gallery-prev]")?.addEventListener("click", () => show(index - 1));
+      this.querySelector("[data-gallery-next]")?.addEventListener("click", () => show(index + 1));
+
+      dialog.addEventListener("keydown", (event) => {
+        if (images.length < 2) return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          show(index + (event.key === "ArrowRight" ? 1 : -1));
+        }
+      });
+      dialog.addEventListener("close", () => {
+        stage.replaceChildren();
+        status.textContent = "";
+        trigger?.focus();
+      });
+
+      if (images.length < 2) return;
+      let start: { id: number; x: number; y: number } | undefined;
+      stage.addEventListener("pointerdown", (event) => {
+        if (event.pointerType !== "touch" || !event.isPrimary) return;
+        start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        stage.setPointerCapture(event.pointerId);
+      });
+      stage.addEventListener("pointercancel", () => { start = undefined; });
+      stage.addEventListener("pointerup", (event) => {
+        if (!start || start.id !== event.pointerId) return;
+        const x = event.clientX - start.x;
+        const y = event.clientY - start.y;
+        start = undefined;
+        if (Math.abs(x) >= 45 && Math.abs(x) > Math.abs(y)) show(index + (x < 0 ? 1 : -1));
+      });
+    }
+  }
+  customElements.define("photo-gallery", PhotoGallery);
+</script>

@@ -1,0 +1,27 @@
+---
+import Img from "../Img.astro";
+import SectionHead from "../SectionHead.astro";
+import "../../styles/gallery.css";
+
+interface Photo { image: string; alt: string; caption?: string; credit?: string }
+interface Props { title: string; intro?: string; before: Photo; after: Photo; first?: boolean }
+const { title, intro, before, after, first } = Astro.props;
+const images = [{ label: "Before", ...before }, { label: "After", ...after }];
+---
+<section class="section">
+  <div class="container">
+    <SectionHead {title} {intro} {first} />
+    <div class="photo-comparison">
+      {images.map(({ label, image, alt, caption, credit }) => (
+        <figure>
+          <Img src={image} {alt} sizes="(min-width: 768px) 48vw, calc(100vw - 32px)" />
+          <figcaption class="photo-caption">
+            <strong>{label}</strong>
+            {caption && <span>{caption}</span>}
+            {credit && <span>Photo: {credit}</span>}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>

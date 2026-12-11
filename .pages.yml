@@ -1,0 +1,834 @@
+# Pages CMS configuration (https://pagescms.org/docs/configuration/).
+# Field names match src/content.config.ts and src/data/site.json. Change both together.
+
+# Unremarkable CMS only: where each saved entry appears on the public website, for the
+# "View on your website" link. Replace the address once the site is live, such as
+# https://www.example.co.uk or https://name.github.io/repository. Paths follow src/pages.
+website:
+  url: "[fill in: your website address, such as https://www.example.co.uk]"
+  paths:
+    pages: { path: "/{path}/", except: [404] }
+    posts: { path: "/blog/{path}/", unless: draft, keep_root_index: true }
+    events: { path: "/events/details/{path}/", unless: repeat_until, keep_root_index: true }
+    items: &item_website { path: "/{kind}/{name}/", when: body, source: src/content/items, keep_root_index: true }
+    items_services: *item_website
+    items_products: *item_website
+    items_projects: *item_website
+    items_people: *item_website
+    items_listings: *item_website
+    items_trips: *item_website
+    items_classes: *item_website
+    items_works: *item_website
+    settings: "/"
+  values:
+    kind: { service: services, product: products, project: projects, person: people, listing: listings, trip: trips, class: classes, work: works }
+
+media:
+  - name: images
+    label: Images
+    input: public/images
+    output: /images
+    categories: [image]
+    rename: safe
+  - name: documents
+    label: Documents
+    input: public/documents
+    output: /documents
+    categories: [document, spreadsheet, compressed]
+    rename: safe
+
+components:
+  link:
+    type: object
+    fields:
+      - { name: label, type: string, label: Button text }
+      - { name: link, type: string, label: Link, description: "A page on this site, such as /contact, or a full web address." }
+
+  gallery_image:
+    type: object
+    fields:
+      - { name: image, type: image, label: Photo, required: true }
+      - { name: alt, type: string, label: Image description, required: true, description: "Describe what the photo shows. A photo can open on its own, so this description is required." }
+      - { name: caption, type: string, label: Caption }
+      - { name: credit, type: string, label: Photo credit }
+
+  gallery:
+    type: object
+    label: Photo gallery
+    fields:
+      - { name: title, type: string, label: Heading, required: true }
+      - { name: intro, type: text, label: Introduction }
+      - name: layout
+        type: select
+        label: Layout
+        options: { values: [{ value: grid, label: Even grid }, { value: masonry, label: Mixed-height grid }, { value: row, label: Full-width rows }] }
+      - { name: images, component: gallery_image, list: true, label: Photos }
+
+  before_after:
+    type: object
+    label: Before and after
+    fields:
+      - { name: title, type: string, label: Heading, required: true }
+      - { name: intro, type: text, label: Introduction }
+      - { name: before, component: gallery_image, label: Before photo, required: true }
+      - { name: after, component: gallery_image, label: After photo, required: true }
+
+  hero:
+    type: object
+    label: Hero
+    fields:
+      - { name: layout, type: select, label: Layout, options: { values: [{ value: split, label: "Text and image side by side" }, { value: full-bleed, label: "Full-width image with dark overlay" }, { value: text-only, label: "Large text only" }, { value: image-strip, label: "Centred text with image strip" }] } }
+      - { name: eyebrow, type: string, label: Small text above the title }
+      - { name: title, type: string, required: true }
+      - { name: text, type: text }
+      - { name: primary, component: link, label: Main button }
+      - { name: secondary, component: link, label: Second button }
+      - { name: image, type: image, description: "A landscape photo, JPEG, about 1600 × 1200 pixels and under 5 MB. It is cropped to 4:3, so keep the subject near the middle." }
+      - { name: image_alt, type: string, label: Image description, description: "Describe what the photo shows for people who can't see it, such as A bowl of soup on the counter. Don't start with Photo of. Leave empty if it adds nothing to the text." }
+      - name: style
+        type: select
+        default: plain
+        options: { values: [{ value: plain, label: Plain }, { value: ink, label: Dark band }] }
+
+  features:
+    type: object
+    label: Features
+    fields:
+      - { name: layout, type: select, label: Layout, options: { values: [{ value: dots, label: "Cards with dots" }, { value: icons, label: "Cards with icons" }, { value: images, label: "Cards with images" }, { value: numbered, label: "Numbered cards" }] } }
+      - { name: title, type: string }
+      - { name: intro, type: text }
+      - name: columns
+        type: select
+        default: "3"
+        options: { values: ["2", "3", "4"] }
+      - name: items
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{title}" } }
+        fields:
+          - { name: title, type: string, required: true }
+          - { name: text, type: text }
+          - { name: icon, type: select, label: Feature icon, description: "Used in Cards with icons.", options: { values: [{ value: alert-circle, label: "Alert circle" }, { value: alert-triangle, label: "Alert triangle" }, { value: arrow-back-up, label: "Arrow back up" }, { value: arrow-down, label: "Arrow down" }, { value: arrow-forward-up, label: "Arrow forward up" }, { value: arrow-left, label: "Arrow left" }, { value: arrow-right, label: "Arrow right" }, { value: arrow-up-right, label: "Arrow up right" }, { value: arrow-up, label: "Arrow up" }, { value: brand-facebook, label: "Brand facebook" }, { value: brand-instagram, label: "Brand instagram" }, { value: brand-linkedin, label: "Brand linkedin" }, { value: brand-pinterest, label: "Brand pinterest" }, { value: brand-telegram, label: "Brand telegram" }, { value: brand-tiktok, label: "Brand tiktok" }, { value: brand-tripadvisor, label: "Brand tripadvisor" }, { value: brand-whatsapp, label: "Brand whatsapp" }, { value: brand-x, label: "Brand x" }, { value: brand-youtube, label: "Brand youtube" }, { value: building-store, label: "Building store" }, { value: calendar-event, label: "Calendar event" }, { value: calendar, label: "Calendar" }, { value: check, label: "Check" }, { value: chevron-down, label: "Chevron down" }, { value: chevron-left, label: "Chevron left" }, { value: chevron-right, label: "Chevron right" }, { value: chevron-up, label: "Chevron up" }, { value: circle-check, label: "Circle check" }, { value: circle-x, label: "Circle x" }, { value: clock, label: "Clock" }, { value: copy, label: "Copy" }, { value: download, label: "Download" }, { value: edit, label: "Edit" }, { value: external-link, label: "External link" }, { value: heart, label: "Heart" }, { value: home, label: "Home" }, { value: info-circle, label: "Info circle" }, { value: link, label: "Link" }, { value: loader, label: "Loader" }, { value: mail, label: "Mail" }, { value: map-pin, label: "Map pin" }, { value: map, label: "Map" }, { value: menu-2, label: "Menu 2" }, { value: message-circle, label: "Message circle" }, { value: minus, label: "Minus" }, { value: pencil, label: "Pencil" }, { value: phone-call, label: "Phone call" }, { value: phone, label: "Phone" }, { value: photo, label: "Photo" }, { value: plus, label: "Plus" }, { value: printer, label: "Printer" }, { value: search, label: "Search" }, { value: send, label: "Send" }, { value: share, label: "Share" }, { value: shield-check, label: "Shield check" }, { value: star, label: "Star" }, { value: trash, label: "Trash" }, { value: upload, label: "Upload" }, { value: world, label: "World" }, { value: x, label: "X" }] } }
+          - { name: image, type: image, label: Feature image, description: "Used in Cards with images." }
+          - { name: image_alt, type: string, label: Feature image description }
+          - name: colour
+            type: select
+            label: Dot colour
+            options: { values: [plum, coral, mustard, teal] }
+
+  steps:
+    type: object
+    label: Steps
+    fields:
+      - { name: title, type: string }
+      - { name: intro, type: text }
+      - name: items
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{index}. {title}" } }
+        fields:
+          - { name: title, type: string, required: true }
+          - { name: text, type: text }
+
+  text:
+    type: object
+    label: Text
+    fields:
+      - { name: title, type: string }
+      - { name: body, type: rich-text, options: { format: html } }
+      - name: width
+        type: select
+        default: narrow
+        options: { values: [{ value: narrow, label: Narrow (easier to read) }, { value: normal, label: Full width }] }
+
+  media:
+    type: object
+    label: Text and image
+    fields:
+      - { name: layout, type: select, label: Layout, options: { values: [{ value: side-by-side, label: "Text and image side by side" }, { value: image-above, label: "Wide image above text" }, { value: overlap, label: "Image with overlapping text panel" }] } }
+      - { name: title, type: string }
+      - { name: body, type: rich-text, options: { format: html } }
+      - { name: image, type: image, description: "A landscape photo, JPEG, about 1600 × 1200 pixels and under 5 MB. It is cropped to 4:3, so keep the subject near the middle." }
+      - { name: image_alt, type: string, label: Image description, description: "Describe what the photo shows for people who can't see it, such as A bowl of soup on the counter. Don't start with Photo of. Leave empty if it adds nothing to the text." }
+      - name: image_side
+        type: select
+        default: right
+        options: { values: [left, right] }
+      - { name: button, component: link, label: Button }
+
+  price_list:
+    type: object
+    label: Price list
+    fields:
+      - { name: title, type: string, label: Heading, required: true }
+      - { name: intro, type: text, label: Introduction }
+      - { name: columns, type: select, label: Columns, options: { values: [{ value: "1", label: One column }, { value: "2", label: Two columns on wide screens }] } }
+      - { name: group_links, type: boolean, label: Show links to each group }
+      - { name: last_checked, type: date, label: Prices last checked, options: { format: yyyy-MM-dd } }
+      - { name: charges_note, type: text, label: Compulsory charges, description: "Put any calculable compulsory charges in each total price. Use this note to explain what is included or how to work out a charge that cannot be calculated in advance." }
+      - { name: allergen_note, type: boolean, label: Show an allergen reminder, description: "Dietary labels also turn on this reminder." }
+      - name: groups
+        type: object
+        label: Groups
+        list: { min: 1, collapsible: { collapsed: false, summary: "{title}" } }
+        fields:
+          - { name: title, type: string, label: Group heading, required: true }
+          - name: lines
+            type: object
+            label: Price lines
+            list: { min: 1, collapsible: { collapsed: false, summary: "{name}{item} {price}" } }
+            fields:
+              - { name: item, type: reference, label: Reusable item, description: "Optional. Uses the item's title, summary, total price and duration. Check that the item has a price.", options: { collection: items, label: "{title} ({kind})" } }
+              - { name: name, type: string, label: Name, description: "Enter a name and total price for a line you enter here." }
+              - { name: description, type: text, label: Short description }
+              - { name: price, type: string, label: Total price, description: "Include VAT where applicable and any calculable compulsory charges." }
+              - { name: duration, type: string, label: Duration, description: "Optional, for example 45 minutes." }
+              - name: labels
+                type: select
+                label: Labels
+                description: "Check dietary labels against your allergen information."
+                options:
+                  multiple: true
+                  values: [{ value: vegetarian, label: Vegetarian }, { value: vegan, label: Vegan }, { value: gluten-free, label: Gluten-free }, { value: new, label: New }]
+
+  pricing:
+    type: object
+    label: Prices
+    fields:
+      - { name: title, type: string }
+      - { name: intro, type: text }
+      - name: plans
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{name}: {price}" } }
+        fields:
+          - { name: name, type: string, required: true }
+          - { name: subtitle, type: string, label: Subtitle }
+          - { name: price, type: string, required: true, description: "Include the currency, such as £60." }
+          - { name: period, type: string, description: "Optional, such as per month." }
+          - { name: description, type: text }
+          - { name: features, type: string, list: true, label: What's included }
+          - { name: button, component: link, label: Button }
+          - { name: highlight, type: boolean, label: Highlight this one }
+
+  team:
+    type: object
+    label: Team
+    fields:
+      - { name: title, type: string }
+      - { name: intro, type: text }
+      - name: people
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{name}" } }
+        fields:
+          - { name: name, type: string, required: true }
+          - { name: role, type: string }
+          - { name: bio, type: text, label: One line about them }
+          - { name: photo, type: image, description: "A square head-and-shoulders photo, JPEG, about 800 × 800 pixels and under 4 MB. Ask the person before you use it." }
+
+  testimonials:
+    type: object
+    label: Testimonials
+    fields:
+      - { name: layout, type: select, label: Layout, options: { values: [{ value: standard, label: "Standard quotes" }, { value: large, label: "Large lead quote" }, { value: three, label: "Three across on desktop" }] } }
+      - { name: title, type: string }
+      - name: items
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{name}" } }
+        fields:
+          - { name: quote, type: text, required: true }
+          - { name: name, type: string, required: true }
+          - { name: role, type: string }
+
+  faq:
+    type: object
+    label: Questions
+    fields:
+      - { name: title, type: string }
+      - name: items
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{question}" } }
+        fields:
+          - { name: question, type: string, required: true }
+          - { name: answer, type: text, required: true }
+
+  cta:
+    type: object
+    label: Call to action
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: text, type: text }
+      - { name: button, component: link, label: Button }
+
+  stats:
+    type: object
+    label: Numbers
+    fields:
+      - { name: title, type: string }
+      - name: items
+        type: object
+        list: { max: 4 }
+        fields:
+          - { name: value, type: string, required: true, description: "Such as 2012 or Same day." }
+          - { name: label, type: string, required: true }
+
+  logos:
+    type: object
+    label: Logos
+    fields:
+      - { name: title, type: string }
+      - name: items
+        type: object
+        list: true
+        fields:
+          - { name: name, type: string, required: true, description: "The organisation's name. Screen readers read it out in place of the logo." }
+          - { name: image, type: image, label: Logo, description: "SVG, or a PNG with a see-through background, at least 480 pixels wide and under 1 MB. Shown 40 pixels high. Only use a logo you have permission to show." }
+          - { name: link, type: string }
+
+  contact:
+    type: object
+    label: Contact form
+    fields:
+      - { name: title, type: string }
+      - { name: text, type: text }
+      - { name: show_details, type: boolean, default: true, label: "Show phone, email and address" }
+
+  newsletter:
+    type: object
+    label: Newsletter sign-up
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: text, type: text }
+      - { name: button_label, type: string, default: Sign up }
+
+  posts:
+    type: object
+    label: Latest news
+    fields:
+      - { name: title, type: string, default: News }
+      - { name: count, type: number, default: 3, label: How many posts }
+
+  map:
+    type: object
+    label: Map
+    fields:
+      - { name: title, type: string, default: Find the shop }
+      - { name: text, type: text }
+      - { name: place, type: string, required: true, label: Address or place, description: "What to show on the map, such as 4 Mill Lane, Market Harborough LE16 0AA or the business name and town." }
+      - { name: embed_url, type: string, label: Google Maps embed code (optional), description: "For an exact pin: in Google Maps choose Share, then Embed a map, copy the HTML and paste it here. Leave empty to use the address." }
+      - { name: link, type: string, label: Google Maps link (optional), description: "Where Open Google Maps goes. Leave empty to search for the address." }
+
+  video:
+    type: object
+    label: Video
+    fields:
+      - { name: title, type: string, default: Watch the video }
+      - { name: video, type: string, required: true, label: YouTube address, description: "The video's address, such as https://www.youtube.com/watch?v=…, or its ID." }
+      - { name: caption, type: text }
+
+  areas:
+    type: object
+    label: Areas we cover
+    fields:
+      - { name: title, type: string, label: Heading }
+      - { name: intro, type: text, label: Introduction }
+
+  downloads:
+    type: object
+    label: Downloads
+    fields:
+      - { name: title, type: string, label: Heading, required: true }
+      - { name: intro, type: text, label: Introduction }
+      - name: entries
+        type: object
+        label: Documents
+        list: true
+        fields:
+          - { name: title, type: string, label: Download title, required: true }
+          - { name: description, type: text, label: Short description }
+          - name: file
+            type: file
+            label: Document
+            required: true
+            description: "Use HTML for menus, prices and essential information. Attach a file people need to keep or print."
+            options: { media: documents, extensions: [pdf, doc, docx, odt, txt, rtf, csv, xls, xlsx, ods, ppt, pptx, odp, zip] }
+
+  book_or_buy:
+    type: object
+    label: Book or buy
+    fields:
+      - { name: title, type: string, label: Heading, required: true }
+      - { name: intro, type: text, label: Introduction }
+      - { name: provider, type: string, label: Provider name, required: true }
+      - { name: label, type: string, label: Link label, required: true }
+      - { name: link, type: string, label: Provider page, required: true, description: "Add the HTTPS link. The visitor completes the request on the provider’s service." }
+      - { name: embed, type: string, label: Optional iframe address, description: "Use the provider’s approved HTTPS embed address. Leave blank for a link only." }
+      - { name: privacy, type: string, label: Provider privacy page, description: "The widget is offered only when both the iframe and this HTTPS link are filled." }
+
+  items:
+    type: object
+    label: Items
+    fields:
+      - { name: title, type: string, label: Heading, required: true }
+      - { name: intro, type: text, label: Introduction }
+      - { name: kind, type: select, label: Item kind, required: true, options: { values: [service, product, project, person, listing, trip, class, work] } }
+      - { name: tag, type: string, label: Tag filter }
+      - { name: selected, type: reference, label: Selected items, description: "Leave empty for all matching items.", options: { collection: items, multiple: true, label: "{title} ({kind})" } }
+      - { name: layout, type: select, label: Layout, options: { values: [cards, list] } }
+      - { name: more, component: link, label: See all link }
+
+  credentials:
+    type: object
+    label: Credentials
+    fields:
+      - { name: title, type: string, label: Heading }
+      - name: entries
+        type: object
+        list: true
+        fields:
+          - { name: name, type: string, label: Credential name, required: true }
+          - { name: detail, type: string, label: Registration and scope }
+          - { name: register, type: string, label: Register link, description: "Use the HTTPS link to your listing in the official register." }
+          - { name: image, type: image, label: Approved badge }
+          - { name: image_alt, type: string, label: Badge description, description: "Describe information the badge adds. Leave blank if the credential name already conveys it." }
+  regulated_information:
+    type: object
+    label: Regulated information
+    fields:
+      - { name: title, type: string, label: Heading, required: true }
+      - { name: information, type: text, label: Approved information, description: "Enter the information approved for publication. Leave blank to hide this section." }
+
+  events:
+    type: object
+    label: Upcoming events
+    fields:
+      - { name: title, type: string, label: Heading }
+      - { name: intro, type: text, label: Intro }
+      - name: layout
+        type: select
+        label: Show
+        options: { values: [{ value: upcoming, label: All upcoming }, { value: next, label: Next few }, { value: month, label: Group by month }] }
+      - { name: count, type: number, label: Number to show, description: "Used with Next few. Leave empty to show five." }
+
+  timetable:
+    type: object
+    label: Weekly timetable
+    fields:
+      - { name: title, type: string, label: Heading }
+      - { name: intro, type: text, label: Intro }
+      - name: entries
+        type: object
+        label: Sessions
+        list: { collapsible: { collapsed: true, summary: "{title}" } }
+        fields:
+          - { name: title, type: string, label: Session name, required: true }
+          - name: day
+            type: select
+            label: Day
+            required: true
+            options: { values: [{ value: mon, label: Monday }, { value: tue, label: Tuesday }, { value: wed, label: Wednesday }, { value: thu, label: Thursday }, { value: fri, label: Friday }, { value: sat, label: Saturday }, { value: sun, label: Sunday }] }
+          - { name: start, type: string, label: Start time, required: true, description: "Use 24-hour time, for example 09:30." }
+          - { name: end, type: string, label: End time, description: "Optional. Use 24-hour time, for example 10:45." }
+          - { name: details, type: text, label: Room or other details }
+
+  term_dates:
+    type: object
+    label: Term dates
+    fields:
+      - { name: title, type: string, label: Heading }
+      - { name: intro, type: text, label: Intro }
+      - name: entries
+        type: object
+        label: Dates
+        list: { collapsible: { collapsed: true, summary: "{title}" } }
+        fields:
+          - { name: title, type: string, label: Name, required: true }
+          - { name: start, type: date, label: First day, required: true, options: { format: yyyy-MM-dd } }
+          - { name: end, type: date, label: Last day, options: { format: yyyy-MM-dd }, description: "Leave blank for a single day." }
+          - { name: details, type: text, label: Notes }
+
+  html:
+    type: object
+    label: HTML
+    fields:
+      - { name: heading, type: string, label: Heading }
+      - { name: html, type: code, required: true, label: HTML code, options: { format: html }, description: "Pasted code runs on your live website. Only paste code from a service you trust. A widget may set cookies or collect visitor data: update your privacy notice before you save. If it sets cookies that are not strictly necessary (most maps, videos and social feeds do), visitors must agree first, so use the Map or Video block, which waits for a click." }
+      - name: width
+        type: select
+        default: normal
+        label: Width
+        options: { values: [{ value: narrow, label: Text width }, { value: normal, label: Full width }] }
+
+content:
+  - name: pages
+    label: Pages
+    icon: File01
+    type: collection
+    path: src/content/pages
+    filename: "{primary}.md"
+    view: { fields: [title], primary: title }
+    fields:
+      - { name: title, type: string, required: true, description: "Aim for a short distinctive title. The business name is added to the browser title.", pattern: &finished_text { regex: '^(?![\s\S]*\[\s*(?:[Ff][Ii][Ll][Ll]\s+[Ii][Nn]\s*:|[Dd][Ee][Ll][Ee][Tt][Ee]\b|[Kk][Ee][Ee][Pp]\s+[Oo][Nn][Ee]\b))[\s\S]*$', message: Replace or remove the unfinished template text. } }
+      - { name: description, type: text, label: Search engine description, description: "One or two sentences about this page, shown in search results. Around 150 characters; make each page's different. Leave empty and Google picks text from the page.", pattern: *finished_text }
+      - { name: noindex, type: boolean, label: Hide from search engines, description: "For pages people only reach after doing something, such as the thank-you page." }
+      - name: sections
+        type: block
+        list: { collapsible: { collapsed: true } }
+        blocks:
+          - { name: hero, component: hero }
+          - { name: features, component: features }
+          - { name: steps, component: steps }
+          - { name: text, component: text }
+          - { name: media, component: media }
+          - { name: price_list, component: price_list }
+          - { name: pricing, component: pricing }
+          - { name: team, component: team }
+          - { name: testimonials, component: testimonials }
+          - { name: faq, component: faq }
+          - { name: cta, component: cta }
+          - { name: stats, component: stats }
+          - { name: logos, component: logos }
+          - { name: contact, component: contact }
+          - { name: newsletter, component: newsletter }
+          - { name: posts, component: posts }
+          - { name: map, component: map }
+          - { name: video, component: video }
+          - { name: html, component: html }
+          - { name: items, component: items }
+          - { name: book_or_buy, component: book_or_buy }
+          - { name: gallery, component: gallery }
+          - { name: before_after, component: before_after }
+          - { name: downloads, component: downloads }
+          - { name: areas, component: areas }
+          - { name: events, component: events }
+          - { name: timetable, component: timetable }
+          - { name: term_dates, component: term_dates }
+          - { name: credentials, component: credentials }
+          - { name: regulated_information, component: regulated_information }
+      - { name: body, type: rich-text, label: Page text, description: Shown after the sections. Use it for long text such as privacy and terms. }
+
+  - name: posts
+    label: News
+    icon: News01
+    type: collection
+    path: src/content/posts
+    filename: "{primary}.md"
+    create: { label: Write a news post }
+    view: { fields: [title, date, draft], primary: title, default: { sort: date, order: desc } }
+    fields:
+      - { name: title, type: string, required: true, description: "Aim for a short distinctive title. The business name is added to the browser title.", pattern: *finished_text }
+      - { name: description, type: text, label: Summary, description: "Aim for 150 characters. This is also used as the search description.", pattern: *finished_text }
+      - { name: date, type: date, required: true, description: "A future date keeps the post off the site until the first build on or after that day (UK time). Saving does not build the site on that day by itself: see docs/hosting.md in your site.", options: { format: yyyy-MM-dd } }
+      - { name: author, type: string }
+      - { name: image, type: image, description: "A landscape photo, JPEG, about 1600 × 900 pixels and under 5 MB. It is cropped to 16:9, so keep the subject near the middle. Also shown when the post is shared." }
+      - { name: image_alt, type: string, label: Image description, description: "Describe what the photo shows for people who can't see it, such as A bowl of soup on the counter. Don't start with Photo of. Leave empty if it adds nothing to the text." }
+      - { name: draft, type: boolean, label: Draft (not published) }
+      - { name: tags, type: string, list: true, label: Topics }
+      - { name: body, type: rich-text }
+
+  - name: events
+    label: Events
+    type: collection
+    path: src/content/events
+    subfolders: false
+    filename: "{primary}.md"
+    view: { fields: [title, start_date, venue], primary: title, sort: [start_date, title] }
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: start_date, type: date, label: Start date, required: true, options: { format: yyyy-MM-dd } }
+      - { name: start_time, type: string, label: Start time, description: "Use UK local time in 24-hour format, for example 19:30. Leave blank for an all-day event." }
+      - { name: end_date, type: date, label: End date, options: { format: yyyy-MM-dd }, description: "Optional. For a multi-day event, enter its last day." }
+      - { name: end_time, type: string, label: End time, description: "UK local time in 24-hour format. With no end date, this is on the start date." }
+      - { name: venue, type: string, label: Venue name }
+      - { name: address, type: string, label: Venue address, description: "For in-person event search details, enter the public venue address." }
+      - { name: online, type: boolean, label: Online event }
+      - { name: online_url, type: string, label: Public online event page, description: "Enter an HTTPS address. Do not put private joining links here." }
+      - { name: price, type: string, label: Total price, description: "Include compulsory charges, or say Free if there is no charge." }
+      - { name: booking_url, type: string, label: Booking link, description: "Link to an internal page or the HTTPS address where people can book." }
+      - { name: image, type: image, label: Event image }
+      - { name: image_alt, type: string, label: Image description }
+      - { name: summary, type: text, label: Short summary }
+      - { name: repeat_until, type: date, label: Repeat weekly until, options: { format: yyyy-MM-dd }, description: "Optional. Repeats on the same weekday and at the same time, up to and including this date. At most one year." }
+      - { name: body, type: rich-text, label: Event details }
+
+  - name: items
+    label: All items
+    type: collection
+    path: src/content/items
+    filename: "{primary}.md"
+    view: { fields: [title, kind, order], primary: title, sort: [order, title], search: [title, kind, tags] }
+    fields: &item_fields
+      - { name: title, type: string, required: true }
+      - { name: kind, type: select, required: true, options: { values: [service, product, project, person, listing, trip, class, work] } }
+      - { name: summary, type: text, label: Short summary }
+      - { name: image, type: image }
+      - { name: image_alt, type: string, label: Image description, description: "Describe what the photo shows for people who can't see it. Leave empty only if the photo is decorative and adds nothing to the text; it will then be skipped by screen readers." }
+      - { name: price, type: string, label: Published price text }
+      - { name: duration, type: string, label: Duration }
+      - { name: tags, type: string, list: true, label: Tags }
+      - { name: order, type: number, label: Sort order, description: "Lower numbers appear first." }
+      - { name: client, type: string, label: Project client, description: "Only name a client with their permission." }
+      - { name: year, type: string, label: Project year }
+      - { name: credits, type: string, label: Project credits }
+      - { name: gallery, component: gallery_image, list: true, label: Project photos, description: "Shown on the project detail page. Add detail page text to give the project a page." }
+      - { name: role, type: string, label: Person’s role }
+      - { name: qualifications, type: string, label: Qualifications }
+      - { name: location, type: string, label: Project or listing location }
+      - { name: status, type: string, label: Listing status }
+      - { name: body, type: rich-text, label: Detail page, description: "Leave blank to keep the item in lists only." }
+
+  - name: item_views
+    label: Item views by kind
+    type: group
+    items:
+      - name: items_services
+        label: Services
+        type: collection
+        path: src/content/items/service
+        filename: "{primary}.md"
+        view: { fields: [title, order], primary: title, sort: [order, title] }
+        fields: *item_fields
+      - name: items_products
+        label: Products
+        type: collection
+        path: src/content/items/product
+        filename: "{primary}.md"
+        view: { fields: [title, order], primary: title, sort: [order, title] }
+        fields: *item_fields
+      - name: items_projects
+        label: Projects
+        type: collection
+        path: src/content/items/project
+        filename: "{primary}.md"
+        view: { fields: [title, order], primary: title, sort: [order, title] }
+        fields: *item_fields
+      - name: items_people
+        label: People
+        type: collection
+        path: src/content/items/person
+        filename: "{primary}.md"
+        view: { fields: [title, order], primary: title, sort: [order, title] }
+        fields: *item_fields
+      - name: items_listings
+        label: Listings
+        type: collection
+        path: src/content/items/listing
+        filename: "{primary}.md"
+        view: { fields: [title, order], primary: title, sort: [order, title] }
+        fields: *item_fields
+      - name: items_trips
+        label: Trips
+        type: collection
+        path: src/content/items/trip
+        filename: "{primary}.md"
+        view: { fields: [title, order], primary: title, sort: [order, title] }
+        fields: *item_fields
+      - name: items_classes
+        label: Classes
+        type: collection
+        path: src/content/items/class
+        filename: "{primary}.md"
+        view: { fields: [title, order], primary: title, sort: [order, title] }
+        fields: *item_fields
+      - name: items_works
+        label: Works
+        type: collection
+        path: src/content/items/work
+        filename: "{primary}.md"
+        view: { fields: [title, order], primary: title, sort: [order, title] }
+        fields: *item_fields
+
+  - name: settings
+    label: Site settings
+    icon: Settings01
+    type: file
+    path: src/data/site.json
+    fields:
+      - { name: name, type: string, label: Business name, required: true, pattern: *finished_text }
+      - { name: tagline, type: string, label: Home page title, description: "What you do and where, such as Bike repairs in Market Harborough. Search results show it before the business name on the home page. Keep it short and true; don't list every service or town.", pattern: *finished_text }
+      - { name: description, type: text, label: Home page search description, description: "One or two sentences for search results and link previews, such as what you do, where, and when you're open. Around 150 characters fits most results; Google may cut longer text or pick its own. Other pages use their own description.", pattern: *finished_text }
+      - { name: logo, type: image, label: Business logo, options: { extensions: [svg, png] }, description: "SVG, or a PNG with a see-through background, at least 320 pixels wide. Shown 28 pixels high. Leave empty to show the business name instead." }
+      - { name: share_image, type: image, label: Sharing image, description: "Shown when someone shares a page that has no image of its own, such as on Facebook or WhatsApp. A landscape photo of the business or a simple card with its name, 1200 by 630 pixels, JPG or PNG. Leave empty for none." }
+      - { name: share_image_alt, type: string, label: Sharing image description, description: Describe what's in the sharing image for people who can't see it. }
+      - { name: header_layout, type: select, label: Header layout, options: { values: [{ value: standard, label: Standard }, { value: centred, label: Centred logo }, { value: minimal, label: Menu button on all screens }] } }
+      - { name: footer_layout, type: select, label: Footer layout, options: { values: [{ value: columns, label: Columns }, { value: compact, label: Compact row }] } }
+      - { name: mobile_call_bar, type: boolean, label: Mobile call bar, description: "Keeps the contact phone and Main action available at the bottom of small screens." }
+      - name: theme
+        type: object
+        label: Theme
+        description: "Choose a preset to set colours and typography. Leave overrides empty to use the preset."
+        fields:
+          - name: preset
+            type: select
+            label: Preset
+            options:
+              values:
+                - { label: "Warm table", value: warm-table }
+                - { label: "Market editorial", value: market-editorial }
+                - { label: "Calm care", value: calm-care }
+                - { label: "Practical contrast", value: practical-contrast }
+                - { label: "Ordered professional", value: ordered-professional }
+                - { label: "Gallery neutral", value: gallery-neutral }
+                - { label: "Creator accent", value: creator-accent }
+                - { label: "Active clear", value: active-clear }
+                - { label: "Friendly readable", value: friendly-readable }
+                - { label: "Quiet purpose", value: quiet-purpose }
+          - name: pairing
+            type: select
+            label: Font pairing
+            description: "Headings font, then body text font. Leave empty to use the preset's fonts."
+            options:
+              values:
+                - { label: "DM Serif Display headings, Source Sans 3 text", value: warm-table }
+                - { label: "Source Serif 4 headings, Inter text", value: market-editorial }
+                - { label: "Work Sans headings, Source Sans 3 text", value: calm-care }
+                - { label: "Work Sans headings, Inter text", value: practical-contrast }
+                - { label: "Source Serif 4 headings, Source Sans 3 text", value: ordered-professional }
+                - { label: "DM Serif Display headings, Inter text", value: gallery-neutral }
+                - { label: "DM Serif Display headings, Work Sans text", value: creator-accent }
+                - { label: "Inter headings, Work Sans text", value: active-clear }
+                - { label: "Source Serif 4 headings, Work Sans text", value: friendly-readable }
+                - { label: "Inter headings, Source Sans 3 text", value: quiet-purpose }
+          - { name: brand, type: unremarkable-palette, label: Brand colour, options: { theme_role: brand }, description: "Optional. Used for buttons and strong backgrounds. Light colours may be darkened for contrast." }
+          - { name: accent, type: unremarkable-palette, label: Accent colour, options: { theme_role: accent }, description: "Optional. Used for links. Light colours may be darkened for contrast." }
+          - { name: corners, type: select, label: Corners, options: { values: [sharp, soft, round] } }
+          - { name: spacing, type: select, label: Spacing, options: { values: [compact, normal, airy] } }
+      - name: nav
+        type: object
+        label: Menu
+        list: { collapsible: { collapsed: true, summary: "{label}" } }
+        fields:
+          - { name: label, type: string, required: true }
+          - { name: link, type: string, description: "Optional when this item has a submenu." }
+          - name: children
+            type: object
+            label: Submenu links
+            list: true
+            fields:
+              - { name: label, type: string, required: true }
+              - { name: link, type: string, required: true }
+      - name: areas
+        type: object
+        label: Areas we cover
+        list: true
+        description: "List real service areas. Add an optional page only where you have distinct local information. Search engines can treat near-identical town pages as spam."
+        fields:
+          - { name: label, type: string, label: Town or postcode, required: true }
+          - { name: page, type: string, label: Area page slug, description: "Optional. Use the filename without .md from Pages → areas, such as market-harborough." }
+      - { name: main_action, component: link, label: Main action, description: "Used by the header and call-to-action sections with no separate button." }
+      - { name: nav_button, component: link, label: Menu button fallback }
+      - name: banner
+        type: object
+        label: Announcement banner
+        fields:
+          - { name: show, type: boolean, label: Show the banner }
+          - { name: text, type: string }
+          - { name: link_label, type: string, label: Link text }
+          - { name: link, type: string }
+      - name: contact
+        type: object
+        label: Contact details
+        fields:
+          - { name: email, type: string }
+          - { name: phone, type: string }
+          - { name: address, type: text }
+          - { name: hours, type: string, label: Opening hours }
+      - name: business
+        type: object
+        label: Business details for search engines
+        description: "Helps Google show your address and opening hours. Use the same name, address and phone as your Google Business Profile, and keep them matching Contact details. Leave the address empty to leave this out."
+        fields:
+          - name: legal
+            type: object
+            label: Public legal details
+            description: "Only filled fields appear in the footer. Use verified details and confirm any sector requirements before publishing."
+            fields:
+              - { name: registered_name, type: string, label: Registered name }
+              - { name: company_number, type: string, label: Company or LLP number }
+              - { name: registered_office, type: text, label: Registered office }
+              - { name: registered_in, type: string, label: Place of registration }
+              - { name: vat_number, type: string, label: VAT number }
+              - { name: regulator, type: string, label: Regulator }
+              - { name: registration_number, type: string, label: Regulatory registration number }
+              - { name: charity_number, type: string, label: Charity number }
+          - name: type
+            type: select
+            label: Type of business
+            description: The closest single match. If none fits, choose Other local business.
+            default: LocalBusiness
+            options:
+              values:
+                - { value: LocalBusiness, label: Other local business }
+                - { value: Store, label: Shop (other) }
+                - { value: BikeStore, label: Bike shop }
+                - { value: ClothingStore, label: Clothes shop }
+                - { value: Florist, label: Florist }
+                - { value: HardwareStore, label: Hardware shop }
+                - { value: CafeOrCoffeeShop, label: Café or coffee shop }
+                - { value: Restaurant, label: Restaurant }
+                - { value: Bakery, label: Bakery }
+                - { value: BarOrPub, label: Pub or bar }
+                - { value: HairSalon, label: Hair salon or barber }
+                - { value: BeautySalon, label: Beauty salon }
+                - { value: NailSalon, label: Nail salon }
+                - { value: Plumber, label: Plumber }
+                - { value: Electrician, label: Electrician }
+                - { value: HVACBusiness, label: Heating engineer }
+                - { value: Locksmith, label: Locksmith }
+                - { value: HousePainter, label: Painter and decorator }
+                - { value: RoofingContractor, label: Roofer }
+                - { value: GeneralContractor, label: Builder }
+                - { value: AutoRepair, label: Garage (car repairs) }
+          - { name: street_address, type: string, label: Street address, description: "Such as 4 Mill Lane. Leave empty if customers don't come to you: never put a home address here." }
+          - { name: locality, type: string, label: Town or city }
+          - { name: region, type: string, label: County }
+          - { name: postal_code, type: string, label: Postcode }
+          - { name: country, type: string, label: Country code, default: GB, description: Two capital letters. GB for the UK. }
+          - { name: latitude, type: string, label: Latitude (optional), description: "From Google Maps: right-click the shop's front door and click the numbers to copy them. The first number, such as 52.47784. Leave both empty if unsure." }
+          - { name: longitude, type: string, label: Longitude (optional), description: "The second number, such as -0.92071." }
+          - name: hours
+            type: object
+            label: Opening hours
+            description: "Regular weekly hours, in 24-hour time, such as 08:00 and 17:30. Leave closed days out. Put holiday closures in the banner and on your Google Business Profile."
+            list: { collapsible: { collapsed: true, summary: "{opens} to {closes}" } }
+            fields:
+              - name: days
+                type: select
+                required: true
+                options: { multiple: true, values: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday] }
+              - { name: opens, type: string, required: true, label: Opens, pattern: { regex: "^([01][0-9]|2[0-3]):[0-5][0-9]$", message: "Use 24-hour time, such as 08:00." } }
+              - { name: closes, type: string, required: true, label: Closes, description: "After midnight is fine, such as 01:00.", pattern: { regex: "^([01][0-9]|2[0-3]):[0-5][0-9]$", message: "Use 24-hour time, such as 18:00." } }
+          - { name: price_range, type: string, label: Price range (optional), description: "Such as £ to ££, or £10 to £60. Leave empty if it would mislead." }
+      - name: social
+        type: object
+        label: Social links
+        list: { collapsible: { collapsed: true, summary: "{name}" } }
+        fields:
+          - { name: name, type: string, required: true }
+          - { name: url, type: string, label: Web address, required: true }
+      - name: footer
+        type: object
+        fields:
+          - { name: text, type: text }
+          - name: columns
+            type: object
+            list: { max: 4, collapsible: { collapsed: true, summary: "{title}" } }
+            fields:
+              - { name: title, type: string }
+              - name: links
+                type: object
+                list: true
+                fields:
+                  - { name: label, type: string }
+                  - { name: link, type: string }
+      - name: forms
+        type: object
+        label: Form addresses
+        description: Where forms send their answers. Leave a box empty to turn that form off. Ask your web developer before changing these.
+        fields:
+          - { name: contact_action, type: string, label: Contact form address (Formspark), description: "The form's address from Formspark, on the form's How-to tab. It looks like https://submit-form.com/ followed by the form ID. Empty: the contact page shows your phone and email instead." }
+          - { name: newsletter_action, type: string, label: Newsletter sign-up address (Buttondown), description: "https://buttondown.com/api/emails/embed-subscribe/ followed by your Buttondown username. Empty: the newsletter sign-up is hidden." }
+      - name: analytics
+        type: object
+        label: Visitor statistics
+        description: Off unless your web developer sets it up. Turning it on needs a line in your privacy notice, and the privacy page gives visitors a way to opt out.
+        fields:
+          - { name: goatcounter, type: string, label: GoatCounter site code, description: "Such as riversidecycles for riversidecycles.goatcounter.com. Leave empty for no statistics." }
+      - { name: credit, type: boolean, hidden: true }

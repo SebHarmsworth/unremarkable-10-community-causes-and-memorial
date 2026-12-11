@@ -1,0 +1,275 @@
+---
+import Button from "../components/Button.astro";
+import NavLinks from "../components/NavLinks.astro";
+import { configuredAction } from "../lib/actions";
+import { brandSettings } from "../lib/brand-settings";
+import site from "../data/site.json";
+import { url, asset, isCurrent, isExternal } from "../lib/url";
+import { goatcounterEndpoint } from "../lib/embeds";
+import { localBusinessJsonLd } from "../lib/search";
+import Icon from "../components/Icon.astro";
+import Img from "../components/Img.astro";
+import "../styles/site.css";
+
+interface Props { title: string; description?: string; image?: string; imageAlt?: string; noindex?: boolean }
+const { title, image, imageAlt, noindex = false } = Astro.props;
+const theme = brandSettings((site as { theme?: Parameters<typeof brandSettings>[0] }).theme);
+const current = Astro.url.pathname;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// Titles and descriptions (UR-014): "Page | Business name"; the home page is "Tagline | Business name".
+// Pages without their own description get none (Google writes a snippet from the page) rather than
+// repeating the site's; the home page uses the site description.
+const isHome = current.replace(/\/$/, "") === url("/").replace(/\/$/, "");
+const legalLabels = {
+  registered_name: "Registered name", company_number: "Registration number",
+  registered_office: "Registered office", registered_in: "Registered in",
+  vat_number: "VAT number", regulator: "Regulator", registration_number: "Regulatory registration number",
+  charity_number: "Charity number",
+};
+const legal = (site.business as { legal?: Partial<Record<keyof typeof legalLabels, string>> } | undefined)?.legal;
+const legalDetails = Object.entries(legalLabels).flatMap(([key, label]) => {
+  const value = legal?.[key as keyof typeof legalLabels]?.trim();
+  return value ? [{ label, value }] : [];
+});
+const settings = site as typeof site & {
+  header_layout?: "standard" | "centred" | "minimal";
+  footer_layout?: "columns" | "compact";
+  mobile_call_bar?: boolean;
+  main_action?: { label?: string; link?: string };
+};
+const configuredMainAction = configuredAction(settings.main_action);
+const mainAction = configuredMainAction ?? configuredAction(site.nav_button);
+const phone = site.contact.phone?.trim();
+const showCallBar = settings.mobile_call_bar && (phone || configuredMainAction);
+const logo = site.logo?.trim();
+const pageTitle = title !== site.name ? `${title} | ${site.name}` : site.tagline ? `${site.tagline} | ${site.name}` : site.name;
+const description = Astro.props.description || (isHome ? site.description : undefined);
+// Share image: the page's own image, else the default from site settings, else none.
+const s = site as typeof site & { share_image?: string; share_image_alt?: string };
+const shareImage = image || s.share_image;
+const shareAlt = image ? imageAlt : s.share_image_alt;
+const jsonLd = isHome && !noindex ? localBusinessJsonLd(Astro.site) : "";
+const year = new Date().getFullYear();
+
+// A brand icon for each social link, found from its address or name; a globe for anything else.
+const BRANDS: [RegExp, string][] = [
+  [/instagram/, "brand-instagram"], [/facebook|fb\.com/, "brand-facebook"], [/linkedin/, "brand-linkedin"],
+  [/tiktok/, "brand-tiktok"], [/twitter|(^|\/\/|\.)x\.com|^x$/, "brand-x"], [/youtube|youtu\.be/, "brand-youtube"],
+  [/pinterest/, "brand-pinterest"], [/whatsapp|wa\.me/, "brand-whatsapp"], [/telegram|t\.me/, "brand-telegram"],
+  [/tripadvisor/, "brand-tripadvisor"],
+];
+const socialIcon = (s: { name: string; url: string }) =>
+  BRANDS.find(([re]) => re.test(s.url.toLowerCase()) || re.test(s.name.toLowerCase()))?.[1] ?? "world";
+// Visitor statistics are off unless analytics.goatcounter is set in site settings (UR-004).
+const gcSetting = (site as { analytics?: { goatcounter?: string } }).analytics?.goatcounter?.trim();
+const goatcounter = goatcounterEndpoint(gcSetting);
+if (gcSetting && !goatcounter) {
+  throw new Error(`Site settings: "${gcSetting}" isn't a GoatCounter site code or https address. Use the code, such as riversidecycles, or leave it empty.`);
+}
+---
+<!doctype html>
+<html lang="en-GB" data-brand-theme={theme?.id} data-goatcounter={goatcounter}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{pageTitle}</title>
+  {description && <meta name="description" content={description} />}
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={description || site.description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:site_name" content={site.name} />
+  <meta property="og:locale" content="en_GB" />
+  {shareImage && <meta property="og:image" content={new URL(asset(shareImage), Astro.site).href} />}
+  {shareImage && shareAlt && <meta property="og:image:alt" content={shareAlt} />}
+  {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
+  <link rel="icon" href={url("/favicon.svg")} type="image/svg+xml" />
+  <link rel="stylesheet" href={url("/unremarkable/unremarkable.css")} />
+  {theme && <style is:inline set:html={theme.css} />}
+  <script is:inline defer src={url("/unremarkable/unremarkable.js")}></script>
+  {goatcounter && <script is:inline>
+    (() => {
+      const key = "unremarkable-goatcounter-opt-out";
+      let storageUnavailable = false;
+      let loading = false;
+      let loaded = false;
+      let counted = false;
+
+      function optedOut() {
+        try {
+          return storageUnavailable || localStorage.getItem(key) === "yes";
+        } catch {
+          storageUnavailable = true;
+          return true;
+        }
+      }
+
+      function updateControl(message) {
+        const button = document.querySelector("[data-goatcounter-toggle]");
+        const status = document.getElementById("goatcounter-optout-status");
+        if (!button || !status) return;
+        if (storageUnavailable) {
+          button.hidden = true;
+          button.disabled = true;
+          status.textContent = "This browser does not allow a saved choice. GoatCounter is not loaded, so visits are not counted here.";
+          return;
+        }
+        const isOptedOut = optedOut();
+        button.hidden = false;
+        button.disabled = false;
+        button.setAttribute("aria-checked", String(!isOptedOut));
+        const state = button.querySelector("[data-goatcounter-state]");
+        if (state) state.textContent = isOptedOut ? ": off" : ": on";
+        status.textContent = message || (isOptedOut
+          ? "Visits from this browser are not counted."
+          : "Visits from this browser may be counted.");
+      }
+
+      function countCurrentPage() {
+        if (counted || optedOut() || !window.goatcounter || !window.goatcounter.count) return;
+        counted = true;
+        window.goatcounter.count();
+      }
+
+      function loadCounter() {
+        if (loading || loaded || optedOut()) return;
+        loading = true;
+        const script = document.createElement("script");
+        script.async = true;
+        script.src = "https://gc.zgo.at/count.js";
+        script.dataset.goatcounter = document.documentElement.dataset.goatcounter;
+        script.dataset.goatcounterSettings = JSON.stringify({ no_onload: true });
+        script.addEventListener("load", () => {
+          loading = false;
+          loaded = true;
+          updateControl();
+          countCurrentPage();
+        });
+        script.addEventListener("error", () => {
+          loading = false;
+          updateControl("GoatCounter could not be loaded. This visit has not been counted.");
+        });
+        document.head.appendChild(script);
+      }
+
+      document.addEventListener("click", (event) => {
+        const button = event.target instanceof Element && event.target.closest("[data-goatcounter-toggle]");
+        if (!button) return;
+        event.preventDefault();
+        if (optedOut()) {
+          try {
+            localStorage.removeItem(key);
+          } catch {
+            storageUnavailable = true;
+          }
+          updateControl();
+          if (loaded) countCurrentPage();
+          else loadCounter();
+        } else {
+          try {
+            localStorage.setItem(key, "yes");
+          } catch {
+            storageUnavailable = true;
+          }
+          updateControl(storageUnavailable
+            ? undefined
+            : "This browser will no longer be counted. This page may already have been counted before you changed the setting.");
+        }
+      });
+
+      document.addEventListener("DOMContentLoaded", () => updateControl());
+      if (!optedOut()) loadCounter();
+    })();
+  </script>}
+</head>
+<body class:list={{ "has-mobile-call-bar": showCallBar }}>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  {site.banner?.show && site.banner.text && (
+    <div class="site-banner" role="region" aria-label="Announcement">
+      <div class="container">
+        <p>{site.banner.text}{site.banner.link && <> <a href={url(site.banner.link)}>{site.banner.link_label || "Find out more"}{isExternal(site.banner.link) && <Icon name="external-link" class="is-external" label="(external site)" />}</a></>}</p>
+      </div>
+    </div>
+  )}
+
+  <header class:list={["site-head", `site-head-${settings.header_layout ?? "standard"}`]}>
+    <nav class="navbar" aria-label="Main">
+      <div class="container">
+        <div class="navbar-brand">
+          <a class="navbar-item site-name" href={url("/")}>
+            {logo ? <Img src={logo} alt={site.name} displayHeight={28} lazy={false} /> : site.name}
+          </a>
+          <button type="button" class="navbar-burger" aria-label="Menu" aria-expanded="false" data-target="site-menu">
+            <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="navbar-menu" id="site-menu">
+          <NavLinks items={site.nav} {current} action={mainAction} />
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <slot />
+    {goatcounter && current.replace(/\/$/, "") === url("/privacy").replace(/\/$/, "") && (
+      <section class="section" aria-labelledby="visitor-statistics-choice">
+        <div class="container is-measure content">
+          <h2 id="visitor-statistics-choice">Your visitor statistics choice</h2>
+          <p>Use this control to stop or allow visit counts from this browser. Your choice is saved in this browser's local storage, not in a cookie.</p>
+          <p id="goatcounter-optout-status" role="status" aria-live="polite"></p>
+          <button class="button is-primary goatcounter-toggle" type="button" data-goatcounter-toggle role="switch" aria-checked="true" hidden>Count visits from this browser<span data-goatcounter-state aria-hidden="true">: on</span></button>
+          <noscript><p>JavaScript is off, so GoatCounter is not loaded and visits are not counted. Turn on JavaScript to use this control.</p></noscript>
+        </div>
+      </section>
+    )}
+  </main>
+  <footer class:list={["site-foot", `site-foot-${settings.footer_layout ?? "columns"}`]}>
+    <div class="container">
+      <div class="columns is-8">
+        <div class="column is-4">
+          <p class="site-foot-name">{site.name}</p>
+          {site.footer?.text && <p class="site-foot-text">{site.footer.text}</p>}
+          <address class="site-foot-contact">
+            {site.contact.address && <span class="icon-text"><Icon name="map-pin" size={16} /><span>{site.contact.address}</span></span>}
+            {site.contact.phone && <span class="icon-text"><Icon name="phone" size={16} /><a href={`tel:${site.contact.phone.replace(/\s/g, "")}`}>{site.contact.phone}</a></span>}
+            {site.contact.email && <span class="icon-text"><Icon name="mail" size={16} /><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></span>}
+          </address>
+          {legalDetails.length > 0 && (
+            <dl class="mt-4" style="overflow-wrap: anywhere">
+              {legalDetails.map(({ label, value }) => (
+                <div class="mb-2"><dt><strong>{label}</strong></dt><dd>{value}</dd></div>
+              ))}
+            </dl>
+          )}
+        </div>
+        {site.footer?.columns?.map((col) => (
+          <div class="column">
+            <p class="site-foot-title">{col.title}</p>
+            <ul class="site-foot-links">
+              {col.links.map((l) => <li><a href={url(l.link)}>{l.label}{isExternal(l.link) && <Icon name="external-link" class="is-external" label="(external site)" />}</a></li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div class="site-foot-bottom">
+        <p>© {year} {site.name}</p>
+        {site.social?.length > 0 && (
+          <ul class="site-foot-social">
+            {site.social.map((s) => <li><a class="icon-text" href={s.url} rel="me noopener"><Icon name={socialIcon(s)} /><span>{s.name}</span></a></li>)}
+          </ul>
+        )}
+      </div>
+    </div>
+  </footer>
+  {showCallBar && (
+    <nav class="mobile-call-bar" aria-label="Quick contact">
+      {phone && <a class="button" href={`tel:${phone.replace(/[\s().-]/g, "")}`}><Icon name="phone" size={16} />Call <span class="is-sr-only">{site.name}</span></a>}
+      {configuredMainAction && <Button {...configuredMainAction} />}
+    </nav>
+  )}
+</body>
+</html>

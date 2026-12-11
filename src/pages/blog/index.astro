@@ -1,0 +1,8 @@
+---
+import { isLivePost } from "../../lib/post-dates";
+import { getCollection } from "astro:content";
+import PostArchive from "../../components/PostArchive.astro";
+const posts = (await getCollection("posts", isLivePost))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id));
+---
+<PostArchive posts={posts} allPosts={posts} />

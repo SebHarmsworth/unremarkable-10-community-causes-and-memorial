@@ -1,0 +1,93 @@
+---
+import { getCollection } from "astro:content";
+import type { Section } from "../../content.config";
+import Icon from "../Icon.astro";
+import SectionHead from "../SectionHead.astro";
+import "../../styles/price-list.css";
+
+type Props = Extract<Section, { _block: "price_list" }> & { first?: boolean; sectionIndex: number };
+
+const {
+  title, intro, columns = "1", group_links, last_checked, charges_note,
+  allergen_note, groups, first, sectionIndex,
+} = Astro.props;
+const GroupTitle = first ? "h2" : "h3";
+const prefix = `price-list-${sectionIndex + 1}`;
+const labelDetails = {
+  vegetarian: { name: "Vegetarian", icon: "circle-check" },
+  vegan: { name: "Vegan", icon: "check" },
+  "gluten-free": { name: "Gluten-free", icon: "info-circle" },
+  new: { name: "New", icon: "star" },
+} as const;
+
+const references = new Set(groups.flatMap((group) => group.lines.flatMap((line) => line.item ? [line.item] : [])));
+const selected = references.size
+  ? await getCollection("items", (item) => Boolean(item.filePath && references.has(item.filePath)))
+  : [];
+const items = new Map(selected.map((item) => [item.filePath, item.data]));
+const menu = groups.map((group, index) => ({
+  title: group.title,
+  id: `${prefix}-group-${index + 1}`,
+  lines: group.lines.map((line) => {
+    const labels = [...new Set(line.labels)];
+    if (!line.item) return { ...line, labels };
+
+    const item = items.get(line.item);
+    if (!item?.price?.trim()) {
+      throw new Error(`Price list "${title}", group "${group.title}": choose a reusable item with a total price. Check "${line.item}".`);
+    }
+
+    return { name: item.title, description: item.summary, duration: item.duration, price: item.price, labels };
+  }),
+}));
+const showAllergenNote = allergen_note || menu.some((group) =>
+  group.lines.some((line) => line.labels.some((label) => label !== "new"))
+);
+const checkedDate = last_checked?.toISOString().slice(0, 10);
+const checkedLabel = last_checked && new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(last_checked);
+---
+<section class="section price-list">
+  <div class:list={["container", { "is-measure": columns === "1" }]}>
+    <SectionHead {title} {intro} {first} />
+    {(charges_note?.trim() || checkedDate || showAllergenNote) && (
+      <div class="price-list-notes">
+        {charges_note?.trim() && <p class="price-list-charges">{charges_note}</p>}
+        {showAllergenNote && <p>Ask us about allergens before ordering.</p>}
+        {checkedDate && <p>Prices last checked <time datetime={checkedDate}>{checkedLabel}</time>.</p>}
+      </div>
+    )}
+    {group_links && menu.length > 1 && (
+      <nav class="price-list-jumps" aria-label={`${title} groups`}>
+        <ul role="list">
+          {menu.map((group) => <li><a href={`#${group.id}`}>{group.title}</a></li>)}
+        </ul>
+      </nav>
+    )}
+    <div class:list={["price-list-groups", { "price-list-two-columns": columns === "2" }]}>
+      {menu.map((group) => (
+        <div class="price-list-group">
+          <GroupTitle id={group.id} tabindex="-1" class="title is-4 price-list-heading">{group.title}</GroupTitle>
+          <ul role="list" class="price-list-lines">
+            {group.lines.map((line) => (
+              <li class="price-list-line">
+                <div class="price-list-name-and-price">
+                  <strong>{line.name}</strong>
+                  <strong class="price-list-total">{line.price}</strong>
+                </div>
+                {line.description?.trim() && <p>{line.description}</p>}
+                {line.duration?.trim() && <p>{line.duration}</p>}
+                {line.labels.length > 0 && (
+                  <ul role="list" class="price-list-labels">
+                    {line.labels.map((label) => (
+                      <li><Icon name={labelDetails[label].icon} size={16} /> {labelDetails[label].name}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

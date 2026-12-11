@@ -1,0 +1,33 @@
+Unremarkable Starter Licence (draft, 11 December 2026: to be checked by a solicitor)
+
+Copyright 2026 Seb Harmsworth
+
+This licence covers the Unremarkable site kit and starter templates (the
+"Starter"). Seb Harmsworth gives you, free of charge, permission to use, copy,
+change and publish the Starter to make and run your own website, as long as
+that website is edited with Unremarkable CMS.
+
+1. You may copy the Starter into your own repository, change anything in it,
+   and publish the resulting website on any host you choose.
+2. Your words, photos, logos and business details are yours. This licence does
+   not give Seb Harmsworth any rights in them.
+3. You may not sell, give away or publish the Starter itself, or a changed
+   copy of it, as a template, theme or kit for other people, and you may not
+   use it with another content editor, without written permission from Seb
+   Harmsworth.
+4. If you stop using Unremarkable CMS, you may keep your website online as it
+   stands. To move it to another editor, or keep building on it without
+   Unremarkable CMS, buy a buy-out licence from Seb Harmsworth.
+5. Keep this notice and the third-party notices below in any copy of the
+   Starter.
+
+Third-party parts keep their own licences, which this licence does not change:
+Bulma (MIT) in public/unremarkable/LICENSE-bulma.txt, Tabler Icons (MIT) in
+public/unremarkable/icons/LICENSE-tabler.txt, the fonts (SIL Open Font
+Licence) in public/unremarkable/fonts, and the photos listed in
+public/images/credits.md.
+
+THE STARTER IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. As far as the
+law allows, Seb Harmsworth is not liable for any claim, damages or other
+liability arising from the Starter or its use. Nothing in this licence limits
+liability that cannot be limited by law.

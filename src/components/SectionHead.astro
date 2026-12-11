@@ -1,0 +1,11 @@
+---
+interface Props { title?: string; intro?: string; first?: boolean; centred?: boolean }
+const { title, intro, first = false, centred = false } = Astro.props;
+const Tag = first ? "h1" : "h2";
+---
+{(title || intro) && (
+  <div class:list={["section-head", { "has-text-centered": centred }]}>
+    {title && <Tag class="title is-3">{title}</Tag>}
+    {intro && <p class="subtitle is-5">{intro}</p>}
+  </div>
+)}

@@ -1,0 +1,17 @@
+---
+import { isLivePost } from "../../../../../lib/post-dates";
+import { getCollection } from "astro:content";
+import PostArchive from "../../../../../components/PostArchive.astro";
+import { postsPerPage, topics } from "../../../../../lib/archive";
+export async function getStaticPaths() {
+  const allPosts = (await getCollection("posts", isLivePost))
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id));
+  return topics(allPosts).flatMap((tag) =>
+    Array.from({ length: Math.max(0, Math.ceil(tag.posts.length / postsPerPage) - 1) }, (_, index) => ({
+      params: { tag: tag.slug, page: String(index + 2) }, props: { allPosts, tag, page: index + 2 },
+    })),
+  );
+}
+const { allPosts, tag, page } = Astro.props;
+---
+<PostArchive posts={tag.posts} {allPosts} {page} title={`News: ${tag.title}`} archiveBase={`/blog/tag/${tag.slug}`} />

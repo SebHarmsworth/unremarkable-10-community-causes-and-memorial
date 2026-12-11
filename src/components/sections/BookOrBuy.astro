@@ -1,0 +1,29 @@
+---
+import SectionHead from "../SectionHead.astro";
+import ClickToLoad from "../ClickToLoad.astro";
+import Button from "../Button.astro";
+import { httpsAddress } from "../../lib/actions";
+const { title, intro, provider, link, label, embed, privacy, first } = Astro.props;
+const destination = httpsAddress(link);
+const frame = httpsAddress(embed);
+const privacyPage = httpsAddress(privacy);
+---
+{destination && (
+  <section class="section">
+    <div class="container is-measure">
+      <SectionHead title={title} intro={intro} first={first} />
+      {frame && privacyPage ? (
+        <ClickToLoad src={frame} frameTitle={`${provider} widget`} kind="booking"
+          notice={`Loading this widget connects to ${provider}. They handle the booking or payment on their service.`}
+          privacyUrl={privacyPage} privacyLabel={`${provider} privacy information`}
+          button={`Load ${provider}`} link={destination} linkLabel={label}
+          referrerpolicy="no-referrer" />
+      ) : (
+        <>
+          <p class="mb-4">Continue to {provider} to complete your request.</p>
+          <Button kind="primary" link={destination} label={label} />
+        </>
+      )}
+    </div>
+  </section>
+)}

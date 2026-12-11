@@ -1,0 +1,109 @@
+.price-list {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.price-list-notes,
+.price-list-jumps {
+  margin-block-end: 1.5rem;
+}
+
+.price-list-notes p + p { margin-block-start: .375rem; }
+.price-list-charges { font-weight: 700; }
+
+.price-list-jumps ul,
+.price-list-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+
+.price-list-jumps a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2rem;
+  text-decoration: underline;
+}
+
+.price-list-groups {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (min-width: 769px) {
+  .price-list-two-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.price-list .price-list-heading {
+  margin-block-end: .5rem;
+  scroll-margin-block-start: 8rem;
+}
+
+.price-list-line {
+  padding-block: .75rem;
+  border-block-start: 1px solid var(--border-secondary);
+}
+
+.price-list-line p { margin-block-start: .25rem; }
+
+.price-list-name-and-price {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+}
+
+.price-list-total {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.price-list-labels {
+  gap: .25rem .75rem;
+  margin-block-start: .5rem;
+}
+
+.price-list-labels li {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+}
+
+.price-list-labels svg { flex: none; }
+
+@media print {
+  @page price-menu { size: A4; margin: 15mm; }
+
+  body:has(main > .price-list) { page: price-menu; }
+
+  body:has(main > .price-list),
+  body:has(main > .price-list) main {
+    color: #000;
+    background: #fff;
+    padding: 0;
+  }
+
+  body:has(main > .price-list) > :not(main),
+  main:has(> .price-list) > :not(.price-list),
+  .price-list .price-list-jumps {
+    display: none !important;
+  }
+
+  body:has(main > .price-list) main > .price-list {
+    padding: 0;
+    margin-block-end: 8mm;
+    color: #000;
+    font: 11pt/1.35 system-ui, sans-serif;
+  }
+
+  .price-list .container.is-measure { max-width: none; }
+  .price-list .section-head { margin-block-end: 5mm; }
+  .price-list :is(.title, .subtitle, strong) { color: inherit; }
+  .price-list .title { break-after: avoid; }
+  .price-list .price-list-heading:focus { outline: none; }
+  .price-list .price-list-line { break-inside: avoid; border-color: #999; }
+  .price-list .price-list-groups { display: block; }
+  .price-list .price-list-group + .price-list-group { margin-block-start: 5mm; }
+}
