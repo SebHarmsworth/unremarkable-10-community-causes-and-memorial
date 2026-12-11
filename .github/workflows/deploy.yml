@@ -2,6 +2,8 @@
 # commits Unremarkable CMS makes when someone saves an edit, and once a day if you turn on
 # the schedule below.
 # One-off setup: Settings → Pages → Build and deployment → Source: GitHub Actions.
+# Until you do that, this workflow checks, skips the build and leaves a note saying how to
+# turn Pages on, instead of failing. Using another host instead? You can delete this file.
 name: Deploy to GitHub Pages
 
 on:
@@ -27,23 +29,54 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.pages.outputs.ready }}
+    steps:
+      - id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .build_type 2>/dev/null || true)
+          if [ "$source" = "workflow" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+          if [ -z "$source" ]; then
+            message="GitHub Pages is not turned on for this repository, so nothing was published."
+          else
+            message="GitHub Pages is set to publish from a branch, so this workflow did not publish."
+          fi
+          echo "::notice title=Site not published::$message To publish here, open Settings, then Pages, and set Source to GitHub Actions. Then run this workflow again from the Actions tab."
+          {
+            echo "### Site not published"
+            echo "$message"
+            echo ""
+            echo "To publish with GitHub Pages: open **Settings → Pages**, set **Source** to **GitHub Actions**, then run this workflow again from the **Actions** tab."
+            echo "Using a different host? You can ignore this, or delete .github/workflows/deploy.yml."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   build:
+    needs: check
+    if: needs.check.outputs.ready == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - run: npm ci
       - run: npm run build
         env:
           # https://name.github.io/repo for a project site, or the custom domain if one is set.
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path || '/' }}
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -55,4 +88,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
