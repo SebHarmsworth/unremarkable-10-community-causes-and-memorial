@@ -43,12 +43,16 @@ const details = isProject
   : [data.price, data.duration, data.credits, data.role, data.qualifications, data.location, data.status];
 const types = { service: "Service", product: "Product", person: "Person" } as const;
 const type = types[data.kind as keyof typeof types];
+// Product prices such as "£45" or "From £12.50" become an Offer in GBP; anything else is left out.
+const amount = type === "Product" ? data.price?.match(/£\s?(\d+(?:,\d{3})*(?:\.\d{2})?)/)?.[1]?.replace(/,/g, "") : undefined;
+const offer = amount ? { offers: { "@type": "Offer", price: amount, priceCurrency: "GBP" } } : {};
 const structured = type && JSON.stringify({
   "@context": "https://schema.org", "@type": type, name: data.title,
-  description: data.summary, image: data.image ? absolute(asset(data.image), Astro.site) : undefined,
+  description: data.summary, image: data.image ? absolute(data.image, Astro.site) : undefined,
+  ...offer,
 }).replace(/</g, "\\u003c");
 ---
-<Base title={data.title} description={data.summary}>
+<Base title={data.title} description={data.summary} image={data.image} imageAlt={data.image_alt} noindex={data.noindex}>
   {structured && <script type="application/ld+json" is:inline set:html={structured} />}
   <div class="container pt-4"><Breadcrumb {parents} title={data.title} /></div>
   <article class="section">

@@ -1,4 +1,4 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -7,6 +7,7 @@ async function files(root) {
   return paths.filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name)).sort();
 }
 
+const sampleContact = /\b(?:01632\s?960\s?\d{3}|020\s?7946\s?0\d{3}|0113\s?496\s?0\d{3}|07700\s?900\s?\d{3}|(?<![\w.+-])(?:[\w.+-]+@)?(?:[\w-]+\.)*example\.com(?!-|\.[a-z]))\b/gi;
 const placeholder = /\[\s*(?:fill\s+in\s*:|delete\b|keep\s+one\b)/gi;
 
 export async function unfinishedContent(root = ".") {
@@ -28,6 +29,8 @@ export async function unfinishedContent(root = ".") {
         } catch { /* Astro reports invalid JSON separately. */ }
       }
     }
+    // Starter samples (UR-080/081): Ofcom drama phone numbers and example.com addresses are never real.
+    for (const match of source.matchAll(sampleContact)) starts.push(match.index);
     const lines = new Set(starts.map((index) => source.slice(0, index).split("\n").length));
     for (const line of [...lines].sort((a, b) => a - b)) {
       results.push(`${filename}:${line}: Replace or remove the unfinished template text.`);
@@ -37,8 +40,9 @@ export async function unfinishedContent(root = ".") {
 }
 
 const attributes = (tag) => Object.fromEntries(
-  [...tag.matchAll(/([^\s"'<>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)]
-    .map(([, key, double, single, bare]) => [key.toLowerCase(), double ?? single ?? bare]),
+  // A bare attribute such as `alt` (how Astro writes alt="") counts as an empty value.
+  [...tag.slice(1).matchAll(/([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)]
+    .map(([, key, double, single, bare]) => [key.toLowerCase(), double ?? single ?? bare ?? ""]),
 );
 const decode = (value) => value.replace(/&(?:amp|quot|apos|lt|gt|#\d+|#x[\da-f]+);/gi, (entity) => {
   const named = { "&amp;": "&", "&quot;": '"', "&apos;": "'", "&lt;": "<", "&gt;": ">" };
@@ -46,6 +50,40 @@ const decode = (value) => value.replace(/&(?:amp|quot|apos|lt|gt|#\d+|#x[\da-f]+
   const number = entity[2]?.toLowerCase() === "x" ? parseInt(entity.slice(3), 16) : parseInt(entity.slice(2), 10);
   return number > 0 && number <= 0x10ffff ? String.fromCodePoint(number) : entity;
 });
+
+// Live demos of the template repositories (UR-079): a placeholder may carry a worked example,
+// "[fill in: confirmed opening hours | example: Tuesday to Sunday, 9am to 4pm]". The demo shows
+// the example; a placeholder with no example shows its instruction quietly; "[delete …]" and
+// "[keep one …]" editing notes are left out. Customer copies never run this: they still stop on
+// any placeholder (unfinishedContent above), example or not.
+const demoPlaceholder = /\[\s*(fill\s+in\s*:|delete\b|keep\s+one\b)([^\]]*)\]/gi;
+const RAW = /^<(title|script|style|textarea)\b/i;
+
+function demoReplacement(kind, rest, inText) {
+  const [instruction, example] = rest.split(/\|\s*example\s*:/i);
+  if (example !== undefined) return example.trim();
+  if (!/^fill/i.test(kind)) return "";
+  const note = instruction.replace(/^\s*:?\s*/, "").trim();
+  return inText ? `<span class="template-note">${note}</span>` : note;
+}
+
+// A placeholder in body text that holds links or emphasis ("[fill in: read <a href=…>this guide</a>]").
+const demoPlaceholderWithTags = /\[\s*(fill\s+in\s*:|delete\b|keep\s+one\b)((?:[^\]<]|<[^>]*>)*<[^>]*>(?:[^\]<]|<[^>]*>)*)\]/gi;
+
+export function demoText(html) {
+  let raw = null;
+  html = html.replace(demoPlaceholderWithTags, (_, kind, rest) => demoReplacement(kind, rest, true));
+  const out = html.split(/(<[^>]*>)/).map((part, index) => {
+    if (index % 2) {
+      const open = RAW.exec(part);
+      if (open) raw = open[1].toLowerCase();
+      else if (raw && part.toLowerCase().startsWith(`</${raw}`)) raw = null;
+      return part.replace(demoPlaceholder, (_, kind, rest) => demoReplacement(kind, rest, false).replace(/"/g, "&quot;"));
+    }
+    return part.replace(demoPlaceholder, (_, kind, rest) => demoReplacement(kind, rest, !raw));
+  }).join("");
+  return out.replace(/<(p|li)>\s*<\/\1>/g, "");
+}
 
 export async function publishWarnings(root, base, site) {
   const paths = await files(root);
@@ -110,6 +148,13 @@ export default function checkPublish() {
         if (issues.length) throw new Error(`Your site still has unfinished template text.\n${issues.join("\n")}`);
       },
       "astro:build:done": async ({ dir, logger }) => {
+        if (process.env.UNREMARKABLE_TEMPLATE_DEMO === "1") {
+          for (const path of (await files(fileURLToPath(dir))).filter((path) => /\.(?:html|xml)$/.test(path))) {
+            const source = await readFile(path, "utf8");
+            const shown = demoText(source);
+            if (shown !== source) await writeFile(path, shown);
+          }
+        }
         for (const warning of await publishWarnings(fileURLToPath(dir), config.base, config.site)) logger.warn(warning);
       },
     },

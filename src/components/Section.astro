@@ -32,6 +32,7 @@ import TermDates from "./sections/TermDates.astro";
 import Gallery from "./sections/Gallery.astro";
 import BeforeAfter from "./sections/BeforeAfter.astro";
 import Html from "./sections/Html.astro";
+import Hours from "./sections/Hours.astro";
 
 const components = {
   hero: Hero, features: Features, steps: Steps, text: Text, media: Media, pricing: Pricing,
@@ -40,7 +41,7 @@ const components = {
   contact: Contact, newsletter: Newsletter, posts: Posts, map: Map, video: Video, html: Html, items: Items, book_or_buy: BookOrBuy, downloads: Downloads, areas: Areas,
   gallery: Gallery, before_after: BeforeAfter,
   credentials: Credentials, regulated_information: RegulatedInformation,
-  events: Events, timetable: Timetable, term_dates: TermDates,
+  events: Events, timetable: Timetable, term_dates: TermDates, hours: Hours,
 } as const;
 
 interface Props { block: S; index: number }

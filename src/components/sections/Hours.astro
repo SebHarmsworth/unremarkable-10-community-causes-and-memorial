@@ -1,0 +1,60 @@
+---
+// Opening hours (UR-078) from Business details → Opening hours in site settings, so they're typed
+// once. "strip": a one-line band under the hero; "table": the full week. A tiny script marks today
+// and says whether the business is open now (UK time); without JavaScript the hours still show.
+import SectionHead from "../SectionHead.astro";
+import { business } from "../../lib/search";
+const { title, text, layout = "strip", first } = Astro.props;
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+const week = DAYS.map((day) => ({ day, slots: business.hours.filter((h) => h.days.includes(day)).map((h) => `${h.opens}–${h.closes}`) }));
+const data = JSON.stringify(business.hours);
+---
+{business.hours.length > 0 && (
+<section class:list={["section hours-section", `hours-${layout}`]} data-hours={data}>
+  <div class="container">
+    {layout === "table" ? (
+      <>
+        <SectionHead title={title ?? "Opening hours"} intro={text} first={first} />
+        <p class="hours-now" data-hours-now></p>
+        <table class="table hours-table">
+          <caption class="is-sr-only">Opening hours</caption>
+          <tbody>
+            {week.map(({ day, slots }) => (
+              <tr data-day={day}><th scope="row">{day}</th><td>{slots.length ? slots.join(", ") : "Closed"}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </>
+    ) : (
+      <div class="hours-band">
+        <p class="hours-band-title">{title ?? "Opening hours"}</p>
+        <p class="hours-now" data-hours-now></p>
+        <ul class="hours-week" role="list">
+          {week.map(({ day, slots }) => (
+            <li data-day={day}><span>{day.slice(0, 3)}</span> {slots.length ? slots.join(", ") : "Closed"}</li>
+          ))}
+        </ul>
+        {text && <p class="hours-band-text">{text}</p>}
+      </div>
+    )}
+  </div>
+  <script is:inline>
+  (() => {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(new Date()).map(({ type, value }) => [type, value]));
+    const now = `${parts.hour}:${parts.minute}`;
+    for (const section of document.querySelectorAll("[data-hours]")) {
+      const hours = JSON.parse(section.dataset.hours || "[]").filter((h) => h.days.includes(parts.weekday));
+      const today = section.querySelector(`[data-day="${parts.weekday}"]`);
+      today?.classList.add("is-today");
+      today?.setAttribute("aria-current", "date");
+      // A closing time at or before the opening time ("18:00 to 00:00" or "to 02:00") runs past midnight.
+      const open = hours.find((h) => h.opens <= now && (h.closes <= h.opens || now < h.closes));
+      const later = hours.find((h) => now < h.opens);
+      const status = section.querySelector("[data-hours-now]");
+      if (status) status.textContent = open ? `Open now, until ${open.closes}` : later ? `Closed now, opens at ${later.opens}` : "Closed now";
+    }
+  })();
+  </script>
+</section>
+)}

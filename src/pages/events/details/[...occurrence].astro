@@ -35,7 +35,7 @@ const structured = location && JSON.stringify({
   image: data.image ? absolute(data.image, Astro.site) : undefined,
 }).replace(/</g, "\\u003c");
 ---
-<Base title={data.title} description={data.summary}>
+<Base title={data.title} description={data.summary} image={data.image} imageAlt={data.image_alt} noindex={data.noindex}>
   {structured && <script type="application/ld+json" is:inline set:html={structured} />}
   <article class="section">
     <div class="container is-measure event-details">

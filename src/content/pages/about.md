@@ -1,5 +1,6 @@
 ---
-title: "About"
+title: "About Willow Steps"
+description: "How Willow Steps Community began in Fableford, who runs it, and where the hall and garden are. A small charity run by volunteers since 2017."
 noindex: true
-sections: [{"_block": "media", "layout": "image-above", "title": "About Willow Steps Community", "body": "<p>Find an activity, ask about access or get involved in organising a gathering.</p><p>This is a fictional starter. [fill in: who runs the organisation and how it works]</p>", "image": "/images/starter-sample.jpg", "image_alt": "Chairs arranged for a gathering in a community hall"}]
+sections: [{"_block": "media", "layout": "image-above", "title": "A hall with an open door", "body": "<p>Willow Steps began in 2017, when a handful of neighbours took over a closed church hall on Willow Steps and put the kettle on. We are now a registered charity with one part-time worker and about seventy volunteers.</p><p>We run on donations, small grants and a lot of goodwill. [fill in: legal form | example: Willow Steps Community is a Charitable Incorporated Organisation.]</p>", "image": "/images/10-willow-steps-hall.jpg", "image_alt": "A three-storey red-brick terraced building with white sash windows and a dark green front door, on a cobbled sloping street"}, {"_block": "items", "title": "Who runs Willow Steps", "kind": "person", "layout": "cards"}, {"_block": "hours", "title": "When the hall is open", "layout": "strip"}, {"_block": "cta", "style": "inline", "title": "Come and say hello", "text": "The hall is open on weekday mornings and for every activity.", "button": {"label": "Offer to help", "link": "/get-involved/"}, "secondary": {"label": "Call 01632 960375", "link": "tel:01632960375"}}]
 ---

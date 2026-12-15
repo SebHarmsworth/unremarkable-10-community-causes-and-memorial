@@ -44,3 +44,8 @@ export function isCurrent(path: string, current: string): boolean {
   const a = clean(url(path)), b = clean(current);
   return a === "/" ? b === "/" : b === a || b.startsWith(a + "/");
 }
+
+/** A phone number as written on the page, for a tel: link: "+44 (0)1858 000000" → "tel:+441858000000". */
+export function telHref(phone: string): string {
+  return "tel:" + phone.replace(/\(0\)/g, "").replace(/[^\d+]/g, "");
+}

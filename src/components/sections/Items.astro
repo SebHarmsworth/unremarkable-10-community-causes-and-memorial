@@ -1,10 +1,15 @@
 ---
+// A list of services, products, projects or people. Layouts: "cards" (boxes), "list", "products"
+// (UR-078: price and a buy or enquire link on each card; the link goes to the business's own shop
+// or form, we never take payments) and "tiles" (UR-078: image-led tiles with the title over the
+// photo, for portfolios). A lone card or a pair is centred (site.css).
 import { getCollection } from "astro:content";
 import SectionHead from "../SectionHead.astro";
 import Img from "../Img.astro";
 import Button from "../Button.astro";
+import Icon from "../Icon.astro";
 import { itemHref } from "../../lib/items";
-import { url } from "../../lib/url";
+import { url, isExternal } from "../../lib/url";
 const { title, intro, kind, tag, selected = [], layout = "cards", more, first } = Astro.props;
 const items = (await getCollection("items", (item) =>
   item.data.kind === kind &&
@@ -12,25 +17,39 @@ const items = (await getCollection("items", (item) =>
   (!selected.length || (item.filePath && selected.includes(item.filePath)))))
   .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title));
 const CardTitle = first ? "h2" : "h3";
+const grid = layout !== "list";
 ---
 {items.length > 0 && (
 <section class="section">
   <div class="container">
     <SectionHead title={title} intro={intro} first={first} />
-    <ul class:list={{ "columns is-multiline": layout === "cards" }}>
-      {items.map((item) => (
-        <li class={layout === "cards" ? "column is-half-tablet is-one-third-desktop" : "mb-4"}>
-          <div class={layout === "cards" ? "box" : undefined}>
-            {item.data.image && <Img src={item.data.image} alt={item.data.image_alt ?? ""} width={640} height={360} />}
-            <CardTitle class="title is-5">
-              {item.body?.trim() ? <a href={url(itemHref(item))}>{item.data.title}</a> : item.data.title}
-            </CardTitle>
-            {item.data.summary && <p>{item.data.summary}</p>}
-            {item.data.price && <p>{item.data.price}</p>}
-            {item.data.duration && <p>{item.data.duration}</p>}
-          </div>
-        </li>
-      ))}
+    <ul class:list={{ "columns is-multiline": grid, "item-tiles": layout === "tiles" }}>
+      {items.map((item) => {
+        const page = item.body?.trim() ? url(itemHref(item)) : undefined;
+        const Tile = page ? "a" : "div";
+        if (layout === "tiles") return (
+          <li class="column is-half-tablet is-one-third-desktop">
+            <Tile class="item-tile" href={page}>
+              {item.data.image && <Img src={item.data.image} alt={item.data.image_alt ?? ""} width={640} height={800} />}
+              <span class="item-tile-caption"><span class="item-tile-title">{item.data.title}</span>{item.data.summary && <span class="item-tile-summary">{item.data.summary}</span>}</span>
+            </Tile>
+          </li>
+        );
+        return (
+          <li class={grid ? "column is-half-tablet is-one-third-desktop" : "mb-4"}>
+            <div class:list={{ box: grid, "item-product": layout === "products" }}>
+              {item.data.image && <Img src={item.data.image} alt={item.data.image_alt ?? ""} width={640} height={layout === "products" ? 640 : 360} />}
+              <CardTitle class="title is-5">{page ? <a href={page}>{item.data.title}</a> : item.data.title}</CardTitle>
+              {item.data.summary && <p>{item.data.summary}</p>}
+              {item.data.price && <p class:list={{ "item-price": layout === "products" }}>{item.data.price}</p>}
+              {item.data.duration && <p>{item.data.duration}</p>}
+              {layout === "products" && item.data.link && (
+                <a class="button is-primary is-small mt-3" href={url(item.data.link)}>{item.data.link_label || "Ask about this"}{isExternal(item.data.link) && <Icon name="external-link" class="is-external" label="(external site)" />}</a>
+              )}
+            </div>
+          </li>
+        );
+      })}
     </ul>
     <Button {...more} kind="outline" />
   </div>

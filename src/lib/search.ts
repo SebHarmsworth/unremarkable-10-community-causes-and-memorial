@@ -36,7 +36,9 @@ export const business = parsed.data;
 
 /** An absolute address on the live site for a page ("/about") or uploaded file ("/images/shop.jpg"). */
 export function absolute(path: string, siteUrl: URL | undefined): string {
-  return new URL(asset(path), siteUrl).href;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const withBase = base && (path === base || path.startsWith(base + "/")) ? path : asset(path);
+  return new URL(withBase, siteUrl).href;
 }
 
 /** A UK number written as on the page ("01858 000000") in international form (+441858000000). */

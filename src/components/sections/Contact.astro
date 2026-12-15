@@ -7,12 +7,14 @@
 import SectionHead from "../SectionHead.astro";
 import Icon from "../Icon.astro";
 import site from "../../data/site.json";
-import { url } from "../../lib/url";
+import { telHref, url } from "../../lib/url";
 const { title, text, show_details = true, first } = Astro.props;
 const action = site.forms?.contact_action;
 const thanks = new URL(url("/thanks/"), Astro.site).href;
 const c = site.contact ?? {};
 const hasDetails = show_details && Boolean(c.phone || c.email || c.address || c.hours);
+// Template demos (UR-079) show the form switched off, so visitors see the design but can't send anything.
+const demo = process.env.UNREMARKABLE_TEMPLATE_DEMO === "1" && !action;
 const onContactPage = Astro.url.pathname.replace(/\/?$/, "/") === url("/contact/");
 ---
 <section class="section">
@@ -20,8 +22,10 @@ const onContactPage = Astro.url.pathname.replace(/\/?$/, "/") === url("/contact/
     <SectionHead title={title} intro={text} first={first} />
     <div class="columns is-8">
       <div class="column is-7">
-        {action ? (
-          <form class="contact-form" method="post" action={action}>
+        {action || demo ? (
+          <form class="contact-form" method="post" action={action || undefined} aria-describedby={demo ? "cf-demo" : undefined}>
+            {demo && <p class="notification is-info is-light" id="cf-demo">This is a demo, so messages aren't sent.</p>}
+            <fieldset disabled={demo}>
             <div class="field">
               <label class="label" for="cf-name">Your name</label>
               <div class="control"><input class="input" id="cf-name" name="name" autocomplete="name" required data-error="Enter your name." /></div>
@@ -42,6 +46,7 @@ const onContactPage = Astro.url.pathname.replace(/\/?$/, "/") === url("/contact/
             <input type="hidden" name="_redirect" value={thanks} />
             <input type="hidden" name="_append" value="false" />
             <button class="button is-primary" type="submit">Send message</button>
+            </fieldset>
           </form>
         ) : (
           <div class="notification is-info is-light">
@@ -58,7 +63,7 @@ const onContactPage = Astro.url.pathname.replace(/\/?$/, "/") === url("/contact/
       {hasDetails && (
         <div class="column">
           <dl class="contact-details">
-            {c.phone && <><dt class="icon-text"><Icon name="phone" size={16} />Phone</dt><dd><a href={`tel:${c.phone.replace(/\s/g, "")}`}>{c.phone}</a></dd></>}
+            {c.phone && <><dt class="icon-text"><Icon name="phone" size={16} />Phone</dt><dd><a href={telHref(c.phone)}>{c.phone}</a></dd></>}
             {c.email && <><dt class="icon-text"><Icon name="mail" size={16} />Email</dt><dd><a href={`mailto:${c.email}`}>{c.email}</a></dd></>}
             {c.address && <><dt class="icon-text"><Icon name="map-pin" size={16} />Address</dt><dd>{c.address}</dd></>}
             {c.hours && <><dt class="icon-text"><Icon name="clock" size={16} />Opening hours</dt><dd>{c.hours}</dd></>}

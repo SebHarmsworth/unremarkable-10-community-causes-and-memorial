@@ -24,6 +24,7 @@ export const eventSchema = z.object({
   image: z.string().optional(),
   image_alt: z.string().optional(),
   summary: z.string().optional(),
+  noindex: z.boolean().optional(),
 }).superRefine((value, ctx) => {
   const issue = eventDateProblem(value);
   if (issue) ctx.addIssue({ code: "custom", path: ["start_date"], message: issue });

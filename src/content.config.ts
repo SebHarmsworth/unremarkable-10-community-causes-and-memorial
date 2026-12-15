@@ -8,6 +8,8 @@ import { eventSchema, eventsSection, timetableSection, termDatesSection } from "
 
 // Field names and shapes match .pages.yml, so what editors fill in is what the site reads.
 const link = z.object({ label: z.string().optional(), link: z.string().optional() }).optional();
+// How a photo is shown (UR-078): as it is, tinted in the theme colour, or with a soft film grain.
+const treatment = z.enum(["natural", "duotone", "grain"]).optional();
 const colour = z.enum(["plum", "coral", "mustard", "teal"]).optional();
 
 const kinds = ["service", "product", "project", "person", "listing", "trip", "class", "work"] as const;
@@ -23,7 +25,8 @@ const section = z.discriminatedUnion("_block", [
   eventsSection, timetableSection, termDatesSection,
   z.object({ _block: z.literal("hero"), eyebrow: z.string().optional(), title: z.string(), text: z.string().optional(),
     primary: link, secondary: link, image: z.string().optional(), image_alt: z.string().optional(),
-    style: z.enum(["plain", "ink"]).optional(), layout: z.enum(["split", "full-bleed", "text-only", "image-strip"]).optional() }),
+    style: z.enum(["plain", "ink"]).optional(), layout: z.enum(["split", "full-bleed", "text-only", "image-strip", "phone", "sessions"]).optional(),
+    treatment, note: z.string().optional(), events_link: z.string().optional() }),
   z.object({ _block: z.literal("features"), title: z.string().optional(), intro: z.string().optional(),
     columns: z.enum(["2", "3", "4"]).optional(), layout: z.enum(["dots", "icons", "images", "numbered"]).optional(),
     items: z.array(z.object({ title: z.string(), text: z.string().optional(), colour, icon: z.string().optional(), image: z.string().optional(), image_alt: z.string().optional() })).default([]) }),
@@ -32,7 +35,7 @@ const section = z.discriminatedUnion("_block", [
   z.object({ _block: z.literal("text"), title: z.string().optional(), body: z.string().optional(),
     width: z.enum(["narrow", "normal"]).optional() }),
   z.object({ _block: z.literal("media"), title: z.string().optional(), body: z.string().optional(),
-    image: z.string().optional(), image_alt: z.string().optional(), image_side: z.enum(["left", "right"]).optional(), layout: z.enum(["side-by-side", "image-above", "overlap"]).optional(), button: link }),
+    image: z.string().optional(), image_alt: z.string().optional(), image_side: z.enum(["left", "right"]).optional(), layout: z.enum(["side-by-side", "image-above", "overlap"]).optional(), button: link, treatment }),
   z.object({ _block: z.literal("price_list"), title: z.string().trim().min(1), intro: z.string().optional(),
     columns: z.enum(["1", "2"]).optional(), group_links: z.boolean().optional(),
     last_checked: z.coerce.date().optional(), charges_note: z.string().optional(), allergen_note: z.boolean().optional(),
@@ -51,11 +54,15 @@ const section = z.discriminatedUnion("_block", [
   z.object({ _block: z.literal("team"), title: z.string().optional(), intro: z.string().optional(),
     people: z.array(z.object({ name: z.string(), role: z.string().optional(), bio: z.string().optional(),
       photo: z.string().optional() })).default([]) }),
-  z.object({ _block: z.literal("testimonials"), title: z.string().optional(), layout: z.enum(["standard", "large", "three"]).optional(),
-    items: z.array(z.object({ quote: z.string(), name: z.string(), role: z.string().optional() })).default([]) }),
+  z.object({ _block: z.literal("testimonials"), title: z.string().optional(), layout: z.enum(["standard", "large", "three", "strip"]).optional(),
+    items: z.array(z.object({ quote: z.string(), name: z.string(), role: z.string().optional(),
+      rating: z.number().int().min(1).max(5).optional(), source: z.string().optional() })).default([]) }),
   z.object({ _block: z.literal("faq"), title: z.string().optional(),
     items: z.array(z.object({ question: z.string(), answer: z.string() })).default([]) }),
-  z.object({ _block: z.literal("cta"), title: z.string(), text: z.string().optional(), button: link }),
+  z.object({ _block: z.literal("cta"), title: z.string(), text: z.string().optional(), button: link, secondary: link,
+    style: z.enum(["band", "full", "image", "inline"]).optional(), image: z.string().optional(), image_alt: z.string().optional(),
+    note: z.string().optional() }),
+  z.object({ _block: z.literal("hours"), title: z.string().optional(), text: z.string().optional(), layout: z.enum(["strip", "table"]).optional() }),
   z.object({ _block: z.literal("stats"), title: z.string().optional(),
     items: z.array(z.object({ value: z.string(), label: z.string() })).default([]) }),
   z.object({ _block: z.literal("logos"), title: z.string().optional(),
@@ -81,7 +88,7 @@ const section = z.discriminatedUnion("_block", [
     privacy: z.string().optional().refine((value) => !value || !!httpsAddress(value), "Use an HTTPS privacy link.") }),
   z.object({ _block: z.literal("items"), title: z.string(), intro: z.string().optional(), kind: z.enum(kinds),
     tag: z.string().optional(), selected: z.array(z.string()).optional(),
-    layout: z.enum(["cards", "list"]).optional(), more: link }),
+    layout: z.enum(["cards", "list", "products", "tiles"]).optional(), more: link }),
   z.object({ _block: z.literal("credentials"), title: z.string().optional(),
     entries: z.array(z.object({ name: z.string(), detail: z.string().optional(), register: z.string().optional(),
       image: z.string().optional(), image_alt: z.string().optional() })).default([]) }),
@@ -128,6 +135,8 @@ const items = defineCollection({
     client: z.string().optional(), year: z.string().optional(), gallery: z.array(galleryImage).optional(),
     credits: z.string().optional(), role: z.string().optional(), qualifications: z.string().optional(),
     location: z.string().optional(), status: z.string().optional(),
+    noindex: z.boolean().optional(),
+    link: z.string().optional(), link_label: z.string().optional(),
   }),
 });
 const events = defineCollection({

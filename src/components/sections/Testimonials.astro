@@ -1,16 +1,24 @@
 ---
+// Testimonials. "strip" (UR-078) is a row of short quotes for the home page. A star rating and a
+// source (such as "Google review") are typed by the owner from real feedback; nothing is fetched.
 import SectionHead from "../SectionHead.astro";
 const { title, items = [], layout = "standard", first } = Astro.props;
 ---
-<section class="section">
+<section class:list={["section", { "testimonial-strip": layout === "strip" }]}>
   <div class="container">
     <SectionHead title={title} first={first} />
     <div class="columns is-multiline">
       {items.map((t: any, index: number) => (
-        <div class:list={["column", { "is-full quote-lead": layout === "large" && index === 0, "is-one-third-desktop is-half-tablet": layout === "three" }]}>
+        <div class:list={["column", { "is-full quote-lead": layout === "large" && index === 0, "is-one-third-desktop is-half-tablet": layout === "three" || layout === "strip" }]}>
           <figure class="quote">
+            {t.rating && (
+              <p class="quote-rating">
+                <span class="is-sr-only">Rated {t.rating} out of 5</span>
+                <span aria-hidden="true">{"★".repeat(t.rating)}<span class="quote-rating-empty">{"★".repeat(5 - t.rating)}</span></span>
+              </p>
+            )}
             <blockquote>{t.quote}</blockquote>
-            <figcaption><strong>{t.name}</strong>{t.role && <>, {t.role}</>}</figcaption>
+            <figcaption><strong>{t.name}</strong>{t.role && <>, {t.role}</>}{t.source && <span class="quote-source"> · {t.source}</span>}</figcaption>
           </figure>
         </div>
       ))}

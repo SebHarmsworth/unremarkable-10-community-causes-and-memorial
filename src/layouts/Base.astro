@@ -4,7 +4,7 @@ import NavLinks from "../components/NavLinks.astro";
 import { configuredAction } from "../lib/actions";
 import { brandSettings } from "../lib/brand-settings";
 import site from "../data/site.json";
-import { url, asset, isCurrent, isExternal } from "../lib/url";
+import { url, asset, isCurrent, isExternal, telHref } from "../lib/url";
 import { goatcounterEndpoint } from "../lib/embeds";
 import { localBusinessJsonLd } from "../lib/search";
 import Icon from "../components/Icon.astro";
@@ -32,10 +32,11 @@ const legalDetails = Object.entries(legalLabels).flatMap(([key, label]) => {
   return value ? [{ label, value }] : [];
 });
 const settings = site as typeof site & {
-  header_layout?: "standard" | "centred" | "minimal";
+  header_layout?: "standard" | "centred" | "minimal" | "plain";
   footer_layout?: "columns" | "compact";
   mobile_call_bar?: boolean;
   main_action?: { label?: string; link?: string };
+  motion?: "none" | "subtle";
 };
 const configuredMainAction = configuredAction(settings.main_action);
 const mainAction = configuredMainAction ?? configuredAction(site.nav_button);
@@ -68,7 +69,7 @@ if (gcSetting && !goatcounter) {
 }
 ---
 <!doctype html>
-<html lang="en-GB" data-brand-theme={theme?.id} data-goatcounter={goatcounter}>
+<html lang="en-GB" data-brand-theme={theme?.id} data-goatcounter={goatcounter} data-motion={settings.motion === "subtle" ? "subtle" : undefined}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -84,6 +85,7 @@ if (gcSetting && !goatcounter) {
   <meta property="og:locale" content="en_GB" />
   {shareImage && <meta property="og:image" content={new URL(asset(shareImage), Astro.site).href} />}
   {shareImage && shareAlt && <meta property="og:image:alt" content={shareAlt} />}
+  <meta name="twitter:card" content={shareImage ? "summary_large_image" : "summary"} />
   {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
   <link rel="icon" href={url("/favicon.svg")} type="image/svg+xml" />
   <link rel="stylesheet" href={url("/unremarkable/unremarkable.css")} />
@@ -235,11 +237,11 @@ if (gcSetting && !goatcounter) {
           {site.footer?.text && <p class="site-foot-text">{site.footer.text}</p>}
           <address class="site-foot-contact">
             {site.contact.address && <span class="icon-text"><Icon name="map-pin" size={16} /><span>{site.contact.address}</span></span>}
-            {site.contact.phone && <span class="icon-text"><Icon name="phone" size={16} /><a href={`tel:${site.contact.phone.replace(/\s/g, "")}`}>{site.contact.phone}</a></span>}
+            {site.contact.phone && <span class="icon-text"><Icon name="phone" size={16} /><a href={telHref(site.contact.phone)}>{site.contact.phone}</a></span>}
             {site.contact.email && <span class="icon-text"><Icon name="mail" size={16} /><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></span>}
           </address>
           {legalDetails.length > 0 && (
-            <dl class="mt-4" style="overflow-wrap: anywhere">
+            <dl class="mt-4 break-anywhere">
               {legalDetails.map(({ label, value }) => (
                 <div class="mb-2"><dt><strong>{label}</strong></dt><dd>{value}</dd></div>
               ))}
@@ -267,7 +269,7 @@ if (gcSetting && !goatcounter) {
   </footer>
   {showCallBar && (
     <nav class="mobile-call-bar" aria-label="Quick contact">
-      {phone && <a class="button" href={`tel:${phone.replace(/[\s().-]/g, "")}`}><Icon name="phone" size={16} />Call <span class="is-sr-only">{site.name}</span></a>}
+      {phone && <a class="button" href={telHref(phone)}><Icon name="phone" size={16} />Call <span class="is-sr-only">{site.name}</span></a>}
       {configuredMainAction && <Button {...configuredMainAction} />}
     </nav>
   )}

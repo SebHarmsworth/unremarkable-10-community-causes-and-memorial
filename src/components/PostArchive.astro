@@ -16,7 +16,7 @@ const last = Math.ceil(posts.length / postsPerPage);
 const visible = posts.slice((page - 1) * postsPerPage, page * postsPerPage);
 const tags = topics(allPosts);
 ---
-<Base title={page > 1 ? `${title} – Page ${page}` : title}>
+<Base title={page > 1 ? `${title} – Page ${page}` : title} noindex={allPosts.length === 0}>
   <section class="section">
     <div class="container">
       <h1 class="title is-2">{title}{page > 1 && ` – Page ${page}`}</h1>

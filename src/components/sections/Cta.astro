@@ -1,19 +1,33 @@
 ---
+// Call to action (UR-078). Styles: "band" (a rounded panel, the default), "full" (a full-width band
+// of the theme colour), "image" (a photo behind the text) and "inline" (plain text and buttons,
+// no panel). "note" is small print under the buttons, such as a Gift Aid line on a donate band.
 import { configuredAction } from "../../lib/actions";
 import site from "../../data/site.json";
 import Button from "../Button.astro";
-const { title, text, button, first } = Astro.props;
+import Img from "../Img.astro";
+const { title, text, button, secondary, style = "band", image, image_alt = "", note, first } = Astro.props;
 const action = configuredAction(button) ?? configuredAction((site as { main_action?: { label?: string; link?: string } }).main_action);
+const second = configuredAction(secondary);
+const look = style === "image" && !image ? "full" : style;
 const Tag = first ? "h1" : "h2";
+const onDark = look !== "inline";
 ---
-<section class="section">
+<section class:list={["section cta-section", `cta-style-${look}`]}>
+  {look === "image" && <div class="cta-backdrop"><Img src={image} alt={image_alt} sizes="100vw" /></div>}
   <div class="container">
     <div class="cta-band">
-      <div>
+      <div class="cta-band-copy">
         <Tag class="cta-band-title">{title}</Tag>
         {text && <p class="cta-band-text">{text}</p>}
       </div>
-      <Button {...action} kind="inverse" />
+      <div class="cta-band-actions">
+        <div class="buttons">
+          <Button {...action} kind={onDark ? "inverse" : "primary"} />
+          <Button {...second} kind="outline" class="hero-outline" />
+        </div>
+        {note && <p class="cta-band-note">{note}</p>}
+      </div>
     </div>
   </div>
 </section>

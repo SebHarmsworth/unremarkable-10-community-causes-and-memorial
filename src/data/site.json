@@ -1,11 +1,11 @@
 {
   "name": "Willow Steps Community",
   "tagline": "Space to meet and make things together",
-  "description": "Find an activity, ask about access or get involved in organising a gathering.",
+  "description": "A Fableford charity running a lunch club, repair café, friendly calls and a garden of remembrance. Give, volunteer or come along.",
   "theme": {
     "preset": "quiet-purpose"
   },
-  "header_layout": "centred",
+  "header_layout": "standard",
   "footer_layout": "columns",
   "mobile_call_bar": false,
   "nav": [
@@ -22,12 +22,21 @@
       "link": "/events/"
     },
     {
-      "label": "Policies",
-      "link": "/policies/"
+      "label": "Tributes",
+      "link": "/tributes/"
     },
     {
       "label": "About",
-      "link": "/about/"
+      "children": [
+        {
+          "label": "Our story",
+          "link": "/about/"
+        },
+        {
+          "label": "Policies and safeguarding",
+          "link": "/policies/"
+        }
+      ]
     },
     {
       "label": "Contact",
@@ -35,10 +44,15 @@
     }
   ],
   "main_action": {
-    "label": "Get involved",
-    "link": "/get-involved/"
+    "label": "Donate",
+    "link": "/donate/"
   },
-  "contact": {},
+  "contact": {
+    "phone": "01632 960375",
+    "email": "willowsteps@example.com",
+    "address": "6 Willow Steps, Fableford AB1 2CD",
+    "hours": "[fill in: office hours | example: Monday to Friday, 9.30am to 3.30pm]"
+  },
   "footer": {
     "text": "Willow Steps Community is a fictional example.",
     "columns": [
@@ -60,5 +74,32 @@
         ]
       }
     ]
+  },
+  "business": {
+    "type": "NGO",
+    "street_address": "6 Willow Steps",
+    "locality": "Fableford",
+    "postal_code": "AB1 2CD",
+    "country": "GB",
+    "hours": [
+      {
+        "days": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday"
+        ],
+        "opens": "09:30",
+        "closes": "15:30"
+      }
+    ],
+    "legal": {
+      "registered_name": "[fill in: legal name | example: Willow Steps Community CIO]",
+      "registered_office": "[fill in: registered office | example: 6 Willow Steps, Fableford AB1 2CD]",
+      "registered_in": "[fill in: place of registration | example: England and Wales]",
+      "regulator": "[fill in: regulator | example: Charity Commission for England and Wales]",
+      "charity_number": "[fill in: charity number | example: 0000000]"
+    }
   }
 }

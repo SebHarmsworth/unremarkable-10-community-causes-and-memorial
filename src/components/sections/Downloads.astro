@@ -13,7 +13,7 @@ const files = await Promise.all(entries.map(async (entry: { title: string; descr
       <SectionHead title={title} intro={intro} first={first} />
       <ul>
         {files.map((file) => (
-          <li class="mb-4" style="overflow-wrap: anywhere">
+          <li class="mb-4 break-anywhere">
             <a href={url(file.file)} download class="has-text-weight-semibold is-underlined">{file.title} <span>({file.info})</span></a>
             {file.description && <p>{file.description}</p>}
           </li>

@@ -144,6 +144,7 @@ main > .section + .section { padding-top: 0; }
 /* Long post titles wrap in the breadcrumb instead of running off small screens (UR-021). */
 .breadcrumb { white-space: normal; }
 .breadcrumb li { min-width: 0; }
+.breadcrumb a { min-height: 24px; } /* WCAG 2.2 target size when the links wrap */
 .breadcrumb li.is-active a { display: block; overflow-wrap: anywhere; }
 
 /* Content images keep the shape UR-017 sets, whatever the upload's shape (UR-022) */
@@ -189,25 +190,33 @@ html[data-brand-theme] {
 
 /* Section layouts */
 .hero-layout-text-only .column, .hero-layout-full-bleed .column { max-width: 48rem; }
-.hero-layout-text-only .hero-title { font-size: clamp(2.5rem, 7vw, 5.5rem); overflow-wrap: anywhere; }
+.hero-layout-text-only .hero-title { font-size: clamp(2.5rem, 7vw, 5.5rem); line-height: 1.05; overflow-wrap: anywhere; }
+.hero-layout-full-bleed .hero-title, .hero-layout-image-strip .hero-title { line-height: 1.1; }
+.break-anywhere { overflow-wrap: anywhere; }
+.pre-line { white-space: pre-line; }
+/* A lone card or a pair sits centred instead of leaving most of the row empty. */
+.columns.is-multiline:has(> .column:only-child), .columns.is-multiline:has(> .column:nth-child(2):last-child) { justify-content: center; }
 .hero-layout-image-strip .columns { display: block; text-align: center; }
+.hero-layout-image-strip .hero-title { margin-inline: auto; }
 .hero-layout-image-strip .hero-text { max-width: 42rem; margin-inline: auto; }
 .hero-layout-image-strip .buttons { justify-content: center; }
 .hero-layout-image-strip .block-image { aspect-ratio: 4 / 1; }
-.block-hero.is-ink.hero-layout-full-bleed { position: relative; isolation: isolate; background: #000; }
+/* Text on photographs stays white in every theme and in dark mode, so it has its own two values. */
+:root { --on-photo: #fff; --on-photo-ink: #111; --photo-scrim: #000; }
+.block-hero.is-ink.hero-layout-full-bleed { position: relative; isolation: isolate; background: var(--photo-scrim); }
 .hero-backdrop, .hero-backdrop::after, .hero-backdrop picture, .hero-backdrop img {
   position: absolute; inset: 0; width: 100%; height: 100%;
 }
 .hero-backdrop { z-index: -1; }
 .hero-backdrop img { object-fit: cover; }
-.hero-backdrop::after { content: ""; background: rgb(0 0 0 / 66%); }
+.hero-backdrop::after { content: ""; background: color-mix(in srgb, var(--photo-scrim) 66%, transparent); }
 .block-hero.is-ink.hero-layout-full-bleed {
-  --focus-ring: #fff;
-  color: #fff;
-  .hero-title, .hero-text, .eyebrow { color: #fff; opacity: 1; }
-  .button.is-inverse, .button.hero-outline:hover { background: #fff; color: #111; border-color: #fff; }
-  .button.hero-outline { color: #fff; border-color: #fff; }
-  .button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  --focus-ring: var(--on-photo);
+  color: var(--on-photo);
+  .hero-title, .hero-text, .eyebrow { color: var(--on-photo); opacity: 1; }
+  .button.is-inverse, .button.hero-outline:hover { background: var(--on-photo); color: var(--on-photo-ink); border-color: var(--on-photo); }
+  .button.hero-outline { color: var(--on-photo); border-color: var(--on-photo); }
+  .button:focus-visible { outline: 3px solid var(--on-photo); outline-offset: 3px; }
 }
 .feature-image { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); margin-bottom: 1rem; }
 .feature-icon, .feature-number { margin-inline-end: .5rem; color: var(--text-primary); }
@@ -226,7 +235,11 @@ html[data-brand-theme] {
 }
 .quote-lead blockquote { font-size: clamp(1.5rem, 3vw, 2.5rem); line-height: 1.25; }
 
+/* Minimal: the brand and links on one line with no rule below; Menu button only: links behind the button at every width. */
+.site-head-plain { border-bottom-color: transparent; }
 .site-head-centred .navbar > .container, .site-head-minimal .navbar > .container { display: block; }
+.site-head-centred .navbar-brand { min-height: 2.75rem; }
+.site-head-centred .navbar-menu { padding-block: 0; }
 .site-head-centred .navbar-brand { display: grid; grid-template-columns: 3rem minmax(0, 1fr) 3rem; align-items: center; }
 .site-head-centred .site-name { grid-column: 2; justify-self: center; text-align: center; }
 .site-head .site-name img { max-width: min(100%, 15rem); object-fit: contain; }
@@ -262,4 +275,87 @@ html[data-brand-theme] {
   }
   .site-foot-compact .site-foot-bottom { margin: 0; padding: 0; border: 0; }
   .site-head-minimal .navbar-menu.is-active { max-height: 65dvh; overflow: auto; }
+}
+
+/* Template demos: an instruction the owner still has to fill in (UR-079). */
+.template-note { color: var(--text-secondary); font-style: italic; }
+.template-note::before { content: "Owner to add: "; }
+.contact-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+
+/* UR-078: section variants for distinct starters. Colours come from theme roles only. */
+/* Call to action styles */
+.cta-band-copy { flex: 1 1 20rem; }
+.cta-band-actions .buttons { margin-bottom: 0; }
+.cta-band-note { margin: 8px 0 0; font-size: var(--text-text-sm); line-height: var(--leading-text-sm); }
+.cta-band .button.hero-outline { background: transparent; color: currentColor; border-color: currentColor; }
+.cta-style-full { background: var(--bg-inverse); --focus-ring: var(--on-photo); }
+.cta-style-full .cta-band, .cta-style-image .cta-band { background: transparent; border-radius: 0; padding-inline: 0; }
+.cta-style-image { position: relative; isolation: isolate; color: var(--on-photo); }
+.cta-backdrop, .cta-backdrop picture, .cta-backdrop img, .cta-backdrop::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cta-backdrop { z-index: -1; background: var(--photo-scrim); }
+.cta-backdrop img { object-fit: cover; }
+.cta-backdrop::after { content: ""; background: color-mix(in srgb, var(--photo-scrim) 62%, transparent); }
+.cta-style-image .cta-band { color: var(--on-photo); --focus-ring: var(--on-photo); }
+.cta-style-image .button.is-inverse { background: var(--on-photo); color: var(--on-photo-ink); border-color: var(--on-photo); }
+.cta-style-inline .cta-band { background: transparent; color: var(--text-primary); border-block: 1px solid var(--border-secondary); border-radius: 0; padding-inline: 0; }
+.cta-style-inline .cta-band .button.hero-outline { color: var(--text-primary); }
+
+/* Hero variants */
+.hero-call { gap: .5rem; }
+.hero-note { margin: 12px 0 0; font-size: var(--text-text-sm); line-height: var(--leading-text-sm); color: var(--text-secondary); }
+.block-hero.is-ink .hero-note { color: inherit; }
+.hero-sessions { margin: 0; }
+.hero-sessions-title { font-weight: 700; margin: 0 0 8px; }
+.hero-sessions ul { margin: 0 0 12px; }
+.hero-sessions li { display: grid; gap: 2px; padding-block: 10px; border-bottom: 1px solid var(--border-secondary); }
+.hero-sessions li a { font-weight: 700; }
+.hero-sessions-when, .hero-sessions-price { font-size: var(--text-text-sm); line-height: var(--leading-text-sm); color: var(--text-secondary); }
+
+/* Photo treatments: duotone tints the photo in the theme colour; grain adds a soft film texture. */
+.hero-image, .media-image { position: relative; }
+.treat-duotone { background: var(--theme-brand, var(--ink)); border-radius: var(--radius-md); }
+.treat-duotone img { filter: grayscale(1) contrast(1.05); mix-blend-mode: multiply; }
+.hero-backdrop.treat-duotone img { mix-blend-mode: luminosity; opacity: .55; }
+.treat-grain::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.media-image.treat-grain::before { inset: 0.75rem; }
+
+/* Product cards and portfolio tiles */
+.item-product img { aspect-ratio: 1; object-fit: cover; }
+.item-price { font-weight: 700; font-size: var(--text-text-lg); }
+.item-tile { position: relative; display: block; overflow: hidden; border-radius: var(--radius-md); color: var(--on-photo); background: var(--photo-scrim); min-height: 12rem; }
+.item-tile img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .4s ease; }
+.item-tile-caption { position: absolute; inset: auto 0 0; display: grid; gap: 4px; padding: 48px 20px 18px; background: linear-gradient(transparent, color-mix(in srgb, var(--photo-scrim) 72%, transparent)); }
+.item-tile-title { font-weight: 700; font-size: var(--text-text-lg); }
+.item-tile-summary { font-size: var(--text-text-sm); line-height: var(--leading-text-sm); }
+a.item-tile:hover img, a.item-tile:focus-visible img { transform: scale(1.03); }
+a.item-tile:focus-visible { outline: 3px solid var(--focus-ring, var(--ink)); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .item-tile img { transition: none; } a.item-tile:hover img { transform: none; } }
+
+/* Testimonials strip and ratings */
+.quote-rating { margin: 0 0 8px; color: var(--theme-accent, var(--text-primary)); letter-spacing: 2px; }
+.quote-rating-empty { opacity: .3; }
+.quote-source { color: var(--text-secondary); }
+.testimonial-strip { background: var(--bg-secondary); }
+
+/* Opening hours */
+.hours-strip { padding-block: 20px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-secondary); }
+.hours-band { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; }
+.hours-band-title { font-weight: 700; margin: 0; }
+.hours-now { margin: 0; font-weight: 700; color: var(--text-primary); }
+.hours-now:empty { display: none; }
+.hours-week { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: var(--text-text-sm); line-height: var(--leading-text-sm); }
+.hours-week span { font-weight: 700; }
+.hours-week .is-today, .hours-table .is-today { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.hours-band-text { margin: 0; flex-basis: 100%; font-size: var(--text-text-sm); color: var(--text-secondary); }
+
+/* Optional reveal on scroll: only where the browser supports scroll timelines and the visitor
+   hasn't asked for less motion. Opacity and transform only, so nothing moves the layout. */
+@keyframes section-reveal { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html[data-motion="subtle"] main > .section:not(:first-child) > .container {
+      animation: section-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 30%;
+    }
+  }
 }

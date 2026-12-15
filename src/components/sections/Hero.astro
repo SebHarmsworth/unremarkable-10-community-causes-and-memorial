@@ -1,33 +1,73 @@
 ---
+// Hero (UR-078 adds "phone" and "sessions"). "phone": the business's phone number is the main
+// button, for trades and urgent services; without a phone in site settings it falls back to the
+// main button. "sessions": the next three events sit beside the text, for classes and venues.
+// "treatment" tints the photo in the theme colour (duotone) or adds a soft grain.
+import { getCollection } from "astro:content";
 import Button from "../Button.astro";
 import Img from "../Img.astro";
+import Icon from "../Icon.astro";
+import EventDate from "../EventDate.astro";
+import site from "../../data/site.json";
 import { SIZES } from "../../lib/images";
-const { eyebrow, title, text, primary, secondary, image, image_alt = "", style = "plain", layout = "split", first } = Astro.props;
+import { eventBuildTime, eventOccurrences } from "../../lib/event-dates";
+import { telHref, url } from "../../lib/url";
+const { eyebrow, title, text, primary, secondary, image, image_alt = "", style = "plain", layout = "split", treatment = "natural", note, events_link, first } = Astro.props;
 const arrangement = layout === "full-bleed" && !image ? "text-only" : layout;
-const showImage = image && arrangement !== "text-only";
+const showImage = image && !["text-only", "sessions"].includes(arrangement);
 const dark = style === "ink" || arrangement === "full-bleed";
 const Tag = first ? "h1" : "h2";
+const phone = (site.contact as { phone?: string } | undefined)?.phone?.trim();
+const callFirst = arrangement === "phone" && phone;
+const sessions = arrangement === "sessions"
+  ? eventOccurrences(await getCollection("events")).filter(({ end }) => end >= eventBuildTime).slice(0, 3)
+  : [];
 ---
-<section class:list={["section block-hero", `hero-layout-${arrangement}`, { "is-ink": dark }]}>
+<section class:list={["section block-hero", `hero-layout-${arrangement === "phone" || arrangement === "sessions" ? "split" : arrangement}`, `hero-${arrangement}`, { "is-ink": dark }]}>
   {showImage && arrangement === "full-bleed" && (
-    <div class="hero-backdrop"><Img src={image} alt={image_alt} priority={first} sizes="100vw" /></div>
+    <div class:list={["hero-backdrop", `treat-${treatment}`]}><Img src={image} alt={image_alt} priority={first} sizes="100vw" /></div>
   )}
   <div class="container">
     <div class="columns is-vcentered is-8">
-      <div class:list={["column", { "is-7": showImage && arrangement === "split" }]}>
+      <div class:list={["column", { "is-7": (showImage && arrangement !== "full-bleed" && arrangement !== "image-strip") || sessions.length > 0 }]}>
         {eyebrow && <p class="eyebrow">{eyebrow}</p>}
         <Tag class="hero-title">{title}</Tag>
         {text && <p class="hero-text">{text}</p>}
-        {(primary?.label || secondary?.label) && (
+        {(callFirst || primary?.label || secondary?.label) && (
           <div class="buttons">
-            <Button {...primary} kind={dark ? "inverse" : "primary"} />
+            {callFirst ? (
+              <a class:list={["button is-medium hero-call", dark ? "is-inverse" : "is-primary"]} href={telHref(phone)}>
+                <Icon name="phone" size={20} /><span>Call {phone}</span>
+              </a>
+            ) : <Button {...primary} kind={dark ? "inverse" : "primary"} />}
+            {callFirst && <Button {...primary} kind="outline" class="hero-outline" />}
             <Button {...secondary} kind="outline" class="hero-outline" />
           </div>
         )}
+        {note && <p class="hero-note">{note}</p>}
       </div>
       {showImage && arrangement !== "full-bleed" && (
         <div class="column">
-          <Img class="block-image is-4by3" src={image} alt={image_alt} priority={first} sizes={arrangement === "image-strip" ? "100vw" : SIZES.hero} />
+          <div class:list={["hero-image", `treat-${treatment}`]}>
+            <Img class="block-image is-4by3" src={image} alt={image_alt} priority={first} sizes={arrangement === "image-strip" ? "100vw" : SIZES.hero} />
+          </div>
+        </div>
+      )}
+      {arrangement === "sessions" && sessions.length > 0 && (
+        <div class="column">
+          <div class="hero-sessions box">
+            <p class="hero-sessions-title">Coming up</p>
+            <ul role="list">
+              {sessions.map(({ event, startDate, href }) => (
+                <li>
+                  <a href={url(href)}>{event.data.title}</a>
+                  <span class="hero-sessions-when"><EventDate date={startDate} time={event.data.start_time} /></span>
+                  {event.data.price && <span class="hero-sessions-price">{event.data.price}</span>}
+                </li>
+              ))}
+            </ul>
+            {events_link && <a href={url(events_link)}>All dates</a>}
+          </div>
         </div>
       )}
     </div>

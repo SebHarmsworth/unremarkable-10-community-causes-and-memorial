@@ -6,7 +6,7 @@ const { title, information, first } = Astro.props;
   <section class="section">
     <div class="container is-measure">
       <SectionHead title={title} first={first} />
-      <div class="content" style="white-space: pre-line; overflow-wrap: anywhere">{information}</div>
+      <div class="content pre-line break-anywhere">{information}</div>
     </div>
   </section>
 )}

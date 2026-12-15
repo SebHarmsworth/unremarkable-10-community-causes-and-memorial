@@ -1,6 +1,6 @@
 // sitemap.xml (UR-020): every public page and news post, as absolute addresses that include the
 // base path, in the same form as each page's canonical link. Pages marked "Hide from search
-// engines" (noindex), the 404 page, draft posts and posts dated in the future (UR-072) are
+// engines" (noindex), items and events marked the same way, the 404 page, an empty news page, draft posts and posts dated in the future (UR-072) are
 // left out.
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
@@ -14,15 +14,16 @@ const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").rep
 export const GET: APIRoute = async ({ site }) => {
   const pages = await getCollection("pages", (p) => p.id !== "404" && !p.data.noindex);
   const posts = await getCollection("posts", isLivePost);
-  const items = await getCollection("items", (item) => Boolean(item.body?.trim()));
-  const events = await getCollection("events");
+  const items = await getCollection("items", (item) => Boolean(item.body?.trim()) && !item.data.noindex);
+  const events = await getCollection("events", (event) => !event.data.noindex);
   const eventEntries = eventOccurrences(events);
   const paths = [
     ...eventEntries.map(({ href }) => href),
     ...(eventEntries.some(({ end }) => end < eventBuildTime) ? ["/events/archive/"] : []),
     ...items.map(itemHref),
     ...pages.map((p) => (p.id === "index" ? "/" : `/${p.id}/`)),
-    "/blog/",
+    // The news page only once there's a post to show (an empty news page isn't worth indexing).
+    ...(posts.length ? ["/blog/"] : []),
     ...posts.map((p) => `/blog/${p.id}/`),
   ];
   const urls = [...new Set(paths)].sort().map((p) => `  <url><loc>${escape(absolute(p, site))}</loc></url>`);

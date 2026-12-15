@@ -77,7 +77,7 @@ components:
     type: object
     label: Hero
     fields:
-      - { name: layout, type: select, label: Layout, options: { values: [{ value: split, label: "Text and image side by side" }, { value: full-bleed, label: "Full-width image with dark overlay" }, { value: text-only, label: "Large text only" }, { value: image-strip, label: "Centred text with image strip" }] } }
+      - { name: layout, type: select, label: Layout, options: { values: [{ value: split, label: "Text and image side by side" }, { value: full-bleed, label: "Full-width image with dark overlay" }, { value: text-only, label: "Large text only" }, { value: image-strip, label: "Centred text with image strip" }, { value: phone, label: "Phone number as the main button" }, { value: sessions, label: "Text with the next three events" }] } }
       - { name: eyebrow, type: string, label: Small text above the title }
       - { name: title, type: string, required: true }
       - { name: text, type: text }
@@ -89,6 +89,9 @@ components:
         type: select
         default: plain
         options: { values: [{ value: plain, label: Plain }, { value: ink, label: Dark band }] }
+      - { name: treatment, type: select, label: Photo style, default: natural, description: "Duotone tints the photo in your theme colour; grain adds a soft film texture.", options: { values: [{ value: natural, label: "As taken" }, { value: duotone, label: "Tinted in theme colour" }, { value: grain, label: "Soft grain" }] } }
+      - { name: events_link, type: string, label: All dates link, description: "Used by Text with the next three events: the page that lists every date, such as /dates." }
+      - { name: note, type: string, label: Small print under the buttons, description: "Such as Free quotes, no call-out charge, or Same-day appointments. Only promise what the business really offers." }
 
   features:
     type: object
@@ -153,6 +156,7 @@ components:
         default: right
         options: { values: [left, right] }
       - { name: button, component: link, label: Button }
+      - { name: treatment, type: select, label: Photo style, default: natural, description: "Duotone tints the photo in your theme colour; grain adds a soft film texture.", options: { values: [{ value: natural, label: "As taken" }, { value: duotone, label: "Tinted in theme colour" }, { value: grain, label: "Soft grain" }] } }
 
   price_list:
     type: object
@@ -227,7 +231,7 @@ components:
     type: object
     label: Testimonials
     fields:
-      - { name: layout, type: select, label: Layout, options: { values: [{ value: standard, label: "Standard quotes" }, { value: large, label: "Large lead quote" }, { value: three, label: "Three across on desktop" }] } }
+      - { name: layout, type: select, label: Layout, options: { values: [{ value: standard, label: "Standard quotes" }, { value: large, label: "Large lead quote" }, { value: three, label: "Three across on desktop" }, { value: strip, label: "Shaded strip of short quotes" }] } }
       - { name: title, type: string }
       - name: items
         type: object
@@ -236,6 +240,8 @@ components:
           - { name: quote, type: text, required: true }
           - { name: name, type: string, required: true }
           - { name: role, type: string }
+          - { name: rating, type: number, label: Star rating (1 to 5), description: "Only a rating this person really gave. Leave empty for none." }
+          - { name: source, type: string, label: Where it was left, description: "Such as Google review or Email. Only quote real customers, with their permission." }
 
   faq:
     type: object
@@ -255,7 +261,20 @@ components:
     fields:
       - { name: title, type: string, required: true }
       - { name: text, type: text }
-      - { name: button, component: link, label: Button }
+      - { name: button, component: link, label: Button, description: "Leave empty to use the Main action from site settings." }
+      - { name: secondary, component: link, label: Second button, description: "A different action, such as Call us or Find us." }
+      - { name: style, type: select, label: Style, default: band, options: { values: [{ value: band, label: "Rounded panel" }, { value: full, label: "Full-width colour band" }, { value: image, label: "Photo behind the text" }, { value: inline, label: "Plain, no panel" }] } }
+      - { name: image, type: image, label: Background photo, description: "Used by Photo behind the text. It is darkened so the text stays readable." }
+      - { name: image_alt, type: string, label: Background photo description, description: "Leave empty if the photo is only decoration." }
+      - { name: note, type: string, label: Small print, description: "Such as a Gift Aid line on a donate band." }
+
+  hours:
+    type: object
+    label: Opening hours
+    fields:
+      - { name: layout, type: select, label: Layout, default: strip, options: { values: [{ value: strip, label: "One-line band" }, { value: table, label: "Full week table" }] } }
+      - { name: title, type: string, label: Heading, description: "Leave empty for Opening hours." }
+      - { name: text, type: text, label: Extra note, description: "Such as Closed on bank holidays. The hours come from Site settings → Business details → Opening hours, so you only type them once." }
 
   stats:
     type: object
@@ -371,7 +390,7 @@ components:
       - { name: kind, type: select, label: Item kind, required: true, options: { values: [service, product, project, person, listing, trip, class, work] } }
       - { name: tag, type: string, label: Tag filter }
       - { name: selected, type: reference, label: Selected items, description: "Leave empty for all matching items.", options: { collection: items, multiple: true, label: "{title} ({kind})" } }
-      - { name: layout, type: select, label: Layout, options: { values: [cards, list] } }
+      - { name: layout, type: select, label: Layout, options: { values: [{ value: cards, label: Cards }, { value: list, label: List }, { value: products, label: "Product cards with price and link" }, { value: tiles, label: "Photo tiles (portfolios)" }] } }
       - { name: more, component: link, label: See all link }
 
   credentials:
@@ -483,6 +502,7 @@ content:
           - { name: testimonials, component: testimonials }
           - { name: faq, component: faq }
           - { name: cta, component: cta }
+          - { name: hours, component: hours }
           - { name: stats, component: stats }
           - { name: logos, component: logos }
           - { name: contact, component: contact }
@@ -545,6 +565,7 @@ content:
       - { name: image, type: image, label: Event image }
       - { name: image_alt, type: string, label: Image description }
       - { name: summary, type: text, label: Short summary }
+      - { name: noindex, type: boolean, label: Hide from search engines, description: "Keep this on while the page still has example or unfinished text. Turn it off when it is ready to be found." }
       - { name: repeat_until, type: date, label: Repeat weekly until, options: { format: yyyy-MM-dd }, description: "Optional. Repeats on the same weekday and at the same time, up to and including this date. At most one year." }
       - { name: body, type: rich-text, label: Event details }
 
@@ -572,6 +593,9 @@ content:
       - { name: qualifications, type: string, label: Qualifications }
       - { name: location, type: string, label: Project or listing location }
       - { name: status, type: string, label: Listing status }
+      - { name: link, type: string, label: Buy or enquire link, description: "Used by Product cards: your own shop page, booking page or /contact. We never take payments." }
+      - { name: link_label, type: string, label: Link text, description: "Such as Buy online or Ask about this." }
+      - { name: noindex, type: boolean, label: Hide from search engines, description: "Keep this on while the page still has example or unfinished text. Turn it off when it is ready to be found." }
       - { name: body, type: rich-text, label: Detail page, description: "Leave blank to keep the item in lists only." }
 
   - name: item_views
@@ -647,8 +671,9 @@ content:
       - { name: logo, type: image, label: Business logo, options: { extensions: [svg, png] }, description: "SVG, or a PNG with a see-through background, at least 320 pixels wide. Shown 28 pixels high. Leave empty to show the business name instead." }
       - { name: share_image, type: image, label: Sharing image, description: "Shown when someone shares a page that has no image of its own, such as on Facebook or WhatsApp. A landscape photo of the business or a simple card with its name, 1200 by 630 pixels, JPG or PNG. Leave empty for none." }
       - { name: share_image_alt, type: string, label: Sharing image description, description: Describe what's in the sharing image for people who can't see it. }
-      - { name: header_layout, type: select, label: Header layout, options: { values: [{ value: standard, label: Standard }, { value: centred, label: Centred logo }, { value: minimal, label: Menu button on all screens }] } }
+      - { name: header_layout, type: select, label: Header layout, options: { values: [{ value: standard, label: Standard }, { value: centred, label: Centred logo }, { value: minimal, label: Menu button on all screens }, { value: plain, label: Standard without the line below }] } }
       - { name: footer_layout, type: select, label: Footer layout, options: { values: [{ value: columns, label: Columns }, { value: compact, label: Compact row }] } }
+      - { name: motion, type: select, label: Movement, default: none, description: "Subtle fades sections in as people scroll. It is skipped for visitors who ask their device for less motion.", options: { values: [{ value: none, label: None }, { value: subtle, label: Subtle }] } }
       - { name: mobile_call_bar, type: boolean, label: Mobile call bar, description: "Keeps the contact phone and Main action available at the bottom of small screens." }
       - name: theme
         type: object
@@ -756,6 +781,17 @@ content:
             options:
               values:
                 - { value: LocalBusiness, label: Other local business }
+                - { value: BedAndBreakfast, label: Bed and breakfast or inn }
+                - { value: HomeAndConstructionBusiness, label: Building and home services }
+                - { value: ProfessionalService, label: Professional services }
+                - { value: AccountingService, label: Accountant or bookkeeper }
+                - { value: MedicalClinic, label: Clinic or health practice }
+                - { value: HealthAndBeautyBusiness, label: Health, beauty or wellbeing }
+                - { value: SportsActivityLocation, label: Classes, sport or activities }
+                - { value: EntertainmentBusiness, label: Performer or entertainment }
+                - { value: ChildCare, label: Childcare or nursery }
+                - { value: EducationalOrganization, label: Tutor, school or training }
+                - { value: NGO, label: Charity or community group }
                 - { value: Store, label: Shop (other) }
                 - { value: BikeStore, label: Bike shop }
                 - { value: ClothingStore, label: Clothes shop }
