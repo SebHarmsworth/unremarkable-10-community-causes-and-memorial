@@ -3,7 +3,9 @@
 import Breadcrumb from "../components/Breadcrumb.astro";
 import { getCollection, getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
+import MessageNotSent from "../components/MessageNotSent.astro";
 import Section from "../components/Section.astro";
+import { NOT_SENT_PAGE } from "../lib/contact-form";
 import { html } from "../lib/url";
 
 export async function getStaticPaths() {
@@ -26,16 +28,18 @@ const sections = page.data.sections.filter((block) => {
   return true;
 });
 const hasBody = Boolean(page.body?.trim());
+const notSent = page.id === NOT_SENT_PAGE;
 const firstIsHeading = sections.length > 0;
 ---
 <Base title={page.data.title} description={page.data.description} noindex={page.data.noindex}>
   {parts.length > 1 && <div class="container pt-4"><Breadcrumb {parents} title={page.data.title} /></div>}
   {sections.map((block, index) => <Section block={block} index={index} />)}
-  {hasBody && (
+  {(hasBody || notSent) && (
     <section class="section">
       <div class="container is-measure">
         {!firstIsHeading && <h1 class="title is-2">{page.data.title}</h1>}
         <div class="content" set:html={html(page.rendered?.html)} />
+        {notSent && <MessageNotSent />}
       </div>
     </section>
   )}

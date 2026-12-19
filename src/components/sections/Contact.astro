@@ -2,15 +2,21 @@
 // Contact form for Formspark (https://formspark.io). It's a plain HTML POST to forms.contact_action
 // in site settings (https://submit-form.com/FORM_ID), so it works with JavaScript turned off.
 // Hidden fields: _redirect sends the visitor to our /thanks page (an absolute address built from
-// SITE_URL and BASE_PATH), _append=false stops Formspark adding the message to that address, and
+// SITE_URL and BASE_PATH), _error does the same with our /message-not-sent page when Formspark
+// refuses the message, _append=false stops Formspark adding the message to that address, and
 // _gotcha is the honeypot. With no action set, the form is replaced by the contact details.
+// A site without the message-not-sent page sends no _error, so nobody is sent to a missing page.
+import { getCollection } from "astro:content";
 import SectionHead from "../SectionHead.astro";
 import Icon from "../Icon.astro";
 import site from "../../data/site.json";
+import { NOT_SENT_PAGE } from "../../lib/contact-form";
 import { telHref, url } from "../../lib/url";
 const { title, text, show_details = true, first } = Astro.props;
 const action = site.forms?.contact_action;
 const thanks = new URL(url("/thanks/"), Astro.site).href;
+const hasNotSentPage = (await getCollection("pages", (p) => p.id === NOT_SENT_PAGE)).length > 0;
+const notSent = hasNotSentPage ? new URL(url(`/${NOT_SENT_PAGE}/`), Astro.site).href : undefined;
 const c = site.contact ?? {};
 const hasDetails = show_details && Boolean(c.phone || c.email || c.address || c.hours);
 // Template demos (UR-079) show the form switched off, so visitors see the design but can't send anything.
@@ -23,7 +29,7 @@ const onContactPage = Astro.url.pathname.replace(/\/?$/, "/") === url("/contact/
     <div class="columns is-8">
       <div class="column is-7">
         {action || demo ? (
-          <form class="contact-form" method="post" action={action || undefined} aria-describedby={demo ? "cf-demo" : undefined}>
+          <form class="contact-form" id="contact-form" data-sending="Sending your message…" data-slow="This is taking longer than usual. You can keep waiting, or press Send message to try again." method="post" action={action || undefined} aria-describedby={demo ? "cf-demo" : undefined}>
             {demo && <p class="notification is-info is-light" id="cf-demo">This is a demo, so messages aren't sent.</p>}
             <fieldset disabled={demo}>
             <div class="field">
@@ -44,8 +50,10 @@ const onContactPage = Astro.url.pathname.replace(/\/?$/, "/") === url("/contact/
               <input type="text" id="cf-gotcha" name="_gotcha" tabindex="-1" autocomplete="off" />
             </div>
             <input type="hidden" name="_redirect" value={thanks} />
+            {notSent && <input type="hidden" name="_error" value={notSent} />}
             <input type="hidden" name="_append" value="false" />
             <button class="button is-primary" type="submit">Send message</button>
+            <p class="help" role="status" data-send-status></p>
             </fieldset>
           </form>
         ) : (

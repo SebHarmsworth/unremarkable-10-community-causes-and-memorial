@@ -13,7 +13,7 @@ main:focus { outline: none; }
 /* Announcement banner */
 .site-banner { background: var(--bg-highlight); color: var(--text-on-highlight); font-size: var(--text-text-sm); line-height: var(--leading-text-sm); padding: 10px 0; }
 .site-banner p { margin: 0; padding: 0 24px; }
-.site-banner a { color: inherit; text-decoration: underline; font-weight: 600; }
+.site-banner a, html[data-brand-theme] .site-banner a:not(.button) { color: inherit; text-decoration: underline; font-weight: 600; }
 
 /* Header */
 .site-head { background: var(--bg-secondary); border-bottom: 1px solid var(--border-secondary); position: sticky; top: 0; z-index: var(--layer-sticky); }

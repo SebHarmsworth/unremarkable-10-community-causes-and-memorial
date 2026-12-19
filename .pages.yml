@@ -22,6 +22,30 @@ website:
     settings: "/"
   values:
     kind: { service: services, product: products, project: projects, person: people, listing: listings, trip: trips, class: classes, work: works }
+  # For the editor's "Google and sharing" examples. These follow src/layouts/Base.astro and
+  # the page templates: change them together.
+  search_and_sharing:
+    title: "{title} | {site}"
+    site:
+      content: settings
+      name: name
+      home_title: tagline
+      description: description
+      image: share_image
+      home: { content: pages, path: src/content/pages/index.md }
+    fields:
+      pages: { title: title, description: description, hide: noindex }
+      posts: { title: title, description: description, image: image }
+      events: &summary_search { title: title, description: summary, image: image, hide: noindex }
+      items: *summary_search
+      items_services: *summary_search
+      items_products: *summary_search
+      items_projects: *summary_search
+      items_people: *summary_search
+      items_listings: *summary_search
+      items_trips: *summary_search
+      items_classes: *summary_search
+      items_works: *summary_search
 
 media:
   - name: images
@@ -83,7 +107,7 @@ components:
       - { name: text, type: text }
       - { name: primary, component: link, label: Main button }
       - { name: secondary, component: link, label: Second button }
-      - { name: image, type: image, description: "A landscape photo, JPEG, about 1600 × 1200 pixels and under 5 MB. It is cropped to 4:3, so keep the subject near the middle." }
+      - { name: image, type: image, options: { crop: "4:3" }, description: "A landscape photo, JPEG, about 1600 × 1200 pixels and under 5 MB. It is cropped to 4:3, so keep the subject near the middle." }
       - { name: image_alt, type: string, label: Image description, description: "Describe what the photo shows for people who can't see it, such as A bowl of soup on the counter. Don't start with Photo of. Leave empty if it adds nothing to the text." }
       - name: style
         type: select
@@ -149,7 +173,7 @@ components:
       - { name: layout, type: select, label: Layout, options: { values: [{ value: side-by-side, label: "Text and image side by side" }, { value: image-above, label: "Wide image above text" }, { value: overlap, label: "Image with overlapping text panel" }] } }
       - { name: title, type: string }
       - { name: body, type: rich-text, options: { format: html } }
-      - { name: image, type: image, description: "A landscape photo, JPEG, about 1600 × 1200 pixels and under 5 MB. It is cropped to 4:3, so keep the subject near the middle." }
+      - { name: image, type: image, options: { crop: "4:3" }, description: "A landscape photo, JPEG, about 1600 × 1200 pixels and under 5 MB. It is cropped to 4:3, so keep the subject near the middle." }
       - { name: image_alt, type: string, label: Image description, description: "Describe what the photo shows for people who can't see it, such as A bowl of soup on the counter. Don't start with Photo of. Leave empty if it adds nothing to the text." }
       - name: image_side
         type: select
@@ -225,7 +249,7 @@ components:
           - { name: name, type: string, required: true }
           - { name: role, type: string }
           - { name: bio, type: text, label: One line about them }
-          - { name: photo, type: image, description: "A square head-and-shoulders photo, JPEG, about 800 × 800 pixels and under 4 MB. Ask the person before you use it." }
+          - { name: photo, type: image, options: { crop: square }, description: "A square head-and-shoulders photo, JPEG, about 800 × 800 pixels and under 4 MB. Ask the person before you use it." }
 
   testimonials:
     type: object
@@ -482,7 +506,7 @@ content:
     type: collection
     path: src/content/pages
     filename: "{primary}.md"
-    view: { fields: [title], primary: title }
+    view: { fields: [title], primary: title, search: [title, description] }
     fields:
       - { name: title, type: string, required: true, description: "Aim for a short distinctive title. The business name is added to the browser title.", pattern: &finished_text { regex: '^(?![\s\S]*\[\s*(?:[Ff][Ii][Ll][Ll]\s+[Ii][Nn]\s*:|[Dd][Ee][Ll][Ee][Tt][Ee]\b|[Kk][Ee][Ee][Pp]\s+[Oo][Nn][Ee]\b))[\s\S]*$', message: Replace or remove the unfinished template text. } }
       - { name: description, type: text, label: Search engine description, description: "One or two sentences about this page, shown in search results. Around 150 characters; make each page's different. Leave empty and Google picks text from the page.", pattern: *finished_text }
@@ -531,13 +555,13 @@ content:
     path: src/content/posts
     filename: "{primary}.md"
     create: { label: Write a news post }
-    view: { fields: [title, date, draft], primary: title, default: { sort: date, order: desc } }
+    view: { fields: [title, date, draft], primary: title, search: [title, date, draft, description], default: { sort: date, order: desc } }
     fields:
       - { name: title, type: string, required: true, description: "Aim for a short distinctive title. The business name is added to the browser title.", pattern: *finished_text }
       - { name: description, type: text, label: Summary, description: "Aim for 150 characters. This is also used as the search description.", pattern: *finished_text }
       - { name: date, type: date, required: true, description: "A future date keeps the post off the site until the first build on or after that day (UK time). Saving does not build the site on that day by itself: see docs/hosting.md in your site.", options: { format: yyyy-MM-dd } }
       - { name: author, type: string }
-      - { name: image, type: image, description: "A landscape photo, JPEG, about 1600 × 900 pixels and under 5 MB. It is cropped to 16:9, so keep the subject near the middle. Also shown when the post is shared." }
+      - { name: image, type: image, options: { crop: "16:9" }, description: "A landscape photo, JPEG, about 1600 × 900 pixels and under 5 MB. It is cropped to 16:9, so keep the subject near the middle. Also shown when the post is shared." }
       - { name: image_alt, type: string, label: Image description, description: "Describe what the photo shows for people who can't see it, such as A bowl of soup on the counter. Don't start with Photo of. Leave empty if it adds nothing to the text." }
       - { name: draft, type: boolean, label: Draft (not published) }
       - { name: tags, type: string, list: true, label: Topics }
@@ -549,7 +573,7 @@ content:
     path: src/content/events
     subfolders: false
     filename: "{primary}.md"
-    view: { fields: [title, start_date, venue], primary: title, sort: [start_date, title] }
+    view: { fields: [title, start_date, venue], primary: title, sort: [start_date, title], search: [title, start_date, venue, summary] }
     fields:
       - { name: title, type: string, required: true }
       - { name: start_date, type: date, label: Start date, required: true, options: { format: yyyy-MM-dd } }
@@ -574,7 +598,7 @@ content:
     type: collection
     path: src/content/items
     filename: "{primary}.md"
-    view: { fields: [title, kind, order], primary: title, sort: [order, title], search: [title, kind, tags] }
+    view: { fields: [title, kind, order], primary: title, sort: [order, title], search: [title, kind, tags, summary] }
     fields: &item_fields
       - { name: title, type: string, required: true }
       - { name: kind, type: select, required: true, options: { values: [service, product, project, person, listing, trip, class, work] } }
@@ -607,56 +631,56 @@ content:
         type: collection
         path: src/content/items/service
         filename: "{primary}.md"
-        view: { fields: [title, order], primary: title, sort: [order, title] }
+        view: { fields: [title, order], primary: title, sort: [order, title], search: [title, order, summary] }
         fields: *item_fields
       - name: items_products
         label: Products
         type: collection
         path: src/content/items/product
         filename: "{primary}.md"
-        view: { fields: [title, order], primary: title, sort: [order, title] }
+        view: { fields: [title, order], primary: title, sort: [order, title], search: [title, order, summary] }
         fields: *item_fields
       - name: items_projects
         label: Projects
         type: collection
         path: src/content/items/project
         filename: "{primary}.md"
-        view: { fields: [title, order], primary: title, sort: [order, title] }
+        view: { fields: [title, order], primary: title, sort: [order, title], search: [title, order, summary] }
         fields: *item_fields
       - name: items_people
         label: People
         type: collection
         path: src/content/items/person
         filename: "{primary}.md"
-        view: { fields: [title, order], primary: title, sort: [order, title] }
+        view: { fields: [title, order], primary: title, sort: [order, title], search: [title, order, summary] }
         fields: *item_fields
       - name: items_listings
         label: Listings
         type: collection
         path: src/content/items/listing
         filename: "{primary}.md"
-        view: { fields: [title, order], primary: title, sort: [order, title] }
+        view: { fields: [title, order], primary: title, sort: [order, title], search: [title, order, summary] }
         fields: *item_fields
       - name: items_trips
         label: Trips
         type: collection
         path: src/content/items/trip
         filename: "{primary}.md"
-        view: { fields: [title, order], primary: title, sort: [order, title] }
+        view: { fields: [title, order], primary: title, sort: [order, title], search: [title, order, summary] }
         fields: *item_fields
       - name: items_classes
         label: Classes
         type: collection
         path: src/content/items/class
         filename: "{primary}.md"
-        view: { fields: [title, order], primary: title, sort: [order, title] }
+        view: { fields: [title, order], primary: title, sort: [order, title], search: [title, order, summary] }
         fields: *item_fields
       - name: items_works
         label: Works
         type: collection
         path: src/content/items/work
         filename: "{primary}.md"
-        view: { fields: [title, order], primary: title, sort: [order, title] }
+        view: { fields: [title, order], primary: title, sort: [order, title], search: [title, order, summary] }
         fields: *item_fields
 
   - name: settings
@@ -669,7 +693,7 @@ content:
       - { name: tagline, type: string, label: Home page title, description: "What you do and where, such as Bike repairs in Market Harborough. Search results show it before the business name on the home page. Keep it short and true; don't list every service or town.", pattern: *finished_text }
       - { name: description, type: text, label: Home page search description, description: "One or two sentences for search results and link previews, such as what you do, where, and when you're open. Around 150 characters fits most results; Google may cut longer text or pick its own. Other pages use their own description.", pattern: *finished_text }
       - { name: logo, type: image, label: Business logo, options: { extensions: [svg, png] }, description: "SVG, or a PNG with a see-through background, at least 320 pixels wide. Shown 28 pixels high. Leave empty to show the business name instead." }
-      - { name: share_image, type: image, label: Sharing image, description: "Shown when someone shares a page that has no image of its own, such as on Facebook or WhatsApp. A landscape photo of the business or a simple card with its name, 1200 by 630 pixels, JPG or PNG. Leave empty for none." }
+      - { name: share_image, type: image, options: { crop: sharing }, label: Sharing image, description: "Shown when someone shares a page that has no image of its own, such as on Facebook or WhatsApp. A landscape photo of the business or a simple card with its name, 1200 by 630 pixels, JPG or PNG. Leave empty for none." }
       - { name: share_image_alt, type: string, label: Sharing image description, description: Describe what's in the sharing image for people who can't see it. }
       - { name: header_layout, type: select, label: Header layout, options: { values: [{ value: standard, label: Standard }, { value: centred, label: Centred logo }, { value: minimal, label: Menu button on all screens }, { value: plain, label: Standard without the line below }] } }
       - { name: footer_layout, type: select, label: Footer layout, options: { values: [{ value: columns, label: Columns }, { value: compact, label: Compact row }] } }

@@ -6,7 +6,7 @@ Your website is a static site in your own GitHub repository. You choose where it
 
 Unremarkable CMS saves each change as a commit to GitHub. Whether and when that change appears on your live site is up to your host and its settings. A save does not by itself publish anything.
 
-For Netlify or Cloudflare Pages, use build command `npm run build`, output folder `dist`, set `SITE_URL` to your final public address and leave `BASE_PATH` unset. `SITE_URL` is read when the site is built to create canonical links and the contact form's `/thanks/` address, so rebuild after changing it. The included GitHub Pages workflow reads the address and path from GitHub's Pages settings.
+For Netlify or Cloudflare Pages, use build command `npm run build`, output folder `dist`, set `SITE_URL` to your final public address and leave `BASE_PATH` unset. `SITE_URL` is read when the site is built to create canonical links and the contact form's `/thanks/` and `/message-not-sent/` addresses, so rebuild after changing it. The included GitHub Pages workflow reads the address and path from GitHub's Pages settings.
 
 ## The options
 
@@ -46,7 +46,7 @@ This setup assumes you already have a Netlify account and a registered domain. U
 4. When the first deploy finishes, check that the home page and ordinary pages load at the `*.netlify.app` address. Do **not** test `/thanks` on that temporary address: `SITE_URL` already points to the final domain, so the form redirects there.
 5. In the project, open **Domain management → Production domains → Add a domain** and add your domain. Set `www.example.co.uk` as the primary domain. Add the domain in Netlify before changing DNS.
 6. At the existing DNS provider, add `www` as a CNAME to the project's `PROJECT.netlify.app` address. For the apex (`example.co.uk`), use an ALIAS/ANAME record to `apex-loadbalancer.netlify.com`; if the DNS provider does not support those record types, use A `75.2.60.5`. Keep existing nameservers and mail records unchanged. Netlify's [external DNS steps](https://docs.netlify.com/manage/domains/configure-domains/configure-external-dns/) explain the record fields.
-7. Wait for DNS and Netlify HTTPS to become active. Confirm `SITE_URL` exactly matches the primary `www` address. If you change `SITE_URL`, redeploy because canonical links and the form thank-you address are generated at build time. After the custom domain works, check `/thanks` and test the contact form if you expect messages through it.
+7. Wait for DNS and Netlify HTTPS to become active. Confirm `SITE_URL` exactly matches the primary `www` address. If you change `SITE_URL`, redeploy because canonical links and the form's thank-you and message-not-sent addresses are generated at build time. After the custom domain works, check `/thanks` and test the contact form if you expect messages through it.
 8. Make one low-risk edit in Unremarkable CMS and confirm it creates a GitHub commit and a Netlify production deploy. Check the team's credit usage. If choosing the lock-and-publish approach to reduce deploy charges, test that unpublished deploys do not consume the 15 credits and that the final deploy publishes as expected before relying on it.
 9. Leave Netlify Analytics, Real User Monitoring, split testing and snippet injection off unless you choose them and update the site's privacy/cookie review.
 

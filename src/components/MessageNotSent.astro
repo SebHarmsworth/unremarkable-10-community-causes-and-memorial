@@ -1,0 +1,24 @@
+---
+// What the "Message not sent" page adds under its own text: the phone and email from site settings,
+// and a link back to the contact form. Nothing here needs JavaScript.
+import { getCollection } from "astro:content";
+import Icon from "./Icon.astro";
+import site from "../data/site.json";
+import { contactFormPage } from "../lib/contact-form";
+import { telHref, url } from "../lib/url";
+const formPage = contactFormPage(await getCollection("pages", (p) => p.id !== "404"));
+const back = formPage && (formPage === "index" ? "/#contact-form" : `/${formPage}/#contact-form`);
+const phone = site.contact?.phone?.trim();
+const email = site.contact?.email?.trim();
+---
+{(phone || email) && (
+  <dl class="contact-details mt-5 break-anywhere">
+    {phone && <><dt class="icon-text"><Icon name="phone" size={16} />Phone</dt><dd><a href={telHref(phone)}>{phone}</a></dd></>}
+    {email && <><dt class="icon-text"><Icon name="mail" size={16} />Email</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></>}
+  </dl>
+)}
+<p class="mt-5">
+  {back
+    ? <a class="button is-primary" href={url(back)}>Go back to the form</a>
+    : <a class="button is-primary" href={url("/")}>Go to the home page</a>}
+</p>
